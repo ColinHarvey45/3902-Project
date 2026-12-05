@@ -45,5 +45,11 @@ namespace Projectiles
         {
             return new SwordSwing(linkPosition, linkMiddle, facing, duration);
         }
+
+        // The spin attack: hits everything round Link, whose middle is linkMiddle
+        public static IProjectile CreateSpinSwing(Vector2 linkMiddle, float duration)
+        {
+            return new SpinSwing(linkMiddle, duration);
+        }
     }
 }

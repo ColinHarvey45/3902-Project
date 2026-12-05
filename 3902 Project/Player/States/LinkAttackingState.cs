@@ -39,12 +39,9 @@ namespace Player.States
 
             sprite.Update(gameTime);
 
+            // Still holding the sword key when the swing ends: he keeps the sword out to charge it
             if (timer >= AttackDuration)
-            {
-                link.State = new LinkStandingState(link);
-                return;
-            }
-
+                link.State = link.IsSwordHeld ? new LinkChargingState(link) : new LinkStandingState(link);
         }
 
         public void Draw(SpriteBatch spriteBatch, Color tint)

@@ -10,6 +10,11 @@ namespace Interfaces
 
         public void Move(Direction direction);
         public void SwordAttack();
+
+        // Called every frame the sword key is down: holding it after a swing charges the sword, and letting go
+        // once it is charged is a spin attack
+        public void HoldSword();
+
         public void UseItem(SecondaryItem item);
         public void TakeDamage();
 

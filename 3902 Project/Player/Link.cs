@@ -24,6 +24,11 @@ namespace Player
 
         private readonly ProjectileManager projectiles;
         private Direction? requestedDirection;
+        private bool swordHeldRequested;
+
+        // Seconds until he can fire another arrow
+        private const float ArrowCooldown = 0.5f;
+        private float arrowCooldownLeft;
 
         // His boomerang, while it is out; he can't throw another until it is back
         private IProjectile boomerang;
@@ -32,6 +37,9 @@ namespace Player
 
         // The middle of Link, who is one tile big; arrows and his boomerang start here
         public Vector2 Center => Position + new Vector2(TileSize / 2);
+
+        // True for a frame in which the sword key is down; his states use it to charge the sword and to see it let go of
+        public bool IsSwordHeld { get; private set; }
 
         public Direction Facing { get; set; } = Direction.Down;
         public ILinkState State { get; set; }
@@ -77,6 +85,12 @@ namespace Player
             State.SwordAttack();
         }
 
+        // Asked every frame the sword key is down, like Move; his states look at IsSwordHeld to charge the sword
+        public void HoldSword()
+        {
+            swordHeldRequested = true;
+        }
+
         public void UseItem(SecondaryItem item)
         {
             State.UseItem(item);
@@ -118,11 +132,16 @@ namespace Player
 
         public void Update(GameTime gameTime)
         {
+            arrowCooldownLeft = Math.Max(0f, arrowCooldownLeft - (float)gameTime.ElapsedGameTime.TotalSeconds);
+
             if (requestedDirection is Direction direction)
                 State.Move(direction);
             else
                 State.Stop();
             requestedDirection = null;
+
+            IsSwordHeld = swordHeldRequested;
+            swordHeldRequested = false;
 
             State.Update(gameTime);
             HealthState.Update(gameTime);
@@ -164,12 +183,22 @@ namespace Player
             projectiles.Add(ProjectileFactory.CreateSwordSwing(Position, Center, Facing, duration));
         }
 
+        // Called by the spinning state: the spin lasts duration seconds and hits everything round him
+        public void SpinSword(float duration)
+        {
+            projectiles.Add(ProjectileFactory.CreateSpinSwing(Center, duration));
+        }
+
         // Called by the states that let Link use an item right now
         public void SpawnProjectile(SecondaryItem item)
         {
             switch (item)
             {
                 case SecondaryItem.Arrow:
+                    // Another arrow can't be fired until the cooldown from the last one is over
+                    if (arrowCooldownLeft > 0) return;
+
+                    arrowCooldownLeft = ArrowCooldown;
                     projectiles.Add(ProjectileFactory.CreateArrow(Center, Facing));
                     AudioManager.Instance.Play(Sound.ArrowBoomerang);
                     break;

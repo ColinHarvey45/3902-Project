@@ -15,10 +15,12 @@ namespace GameStates
     {
         private readonly PauseScreen pauseScreen;
         private readonly KeyboardController keyboard = new();
+        private readonly QuitButton quitButton;
 
         public ItemSelectionState(GameStateMachine game, PauseScreen pauseScreen)
         {
             this.pauseScreen = pauseScreen;
+            quitButton = new QuitButton(game.Text, game.Quit);
 
             keyboard.RegisterCommand(Keys.F, new ResumeCommand(game));
             keyboard.RegisterCommand(Keys.Up, new PauseMoveSelectionCommand(pauseScreen, Direction.Up));
@@ -33,16 +35,19 @@ namespace GameStates
         {
             pauseScreen.Open();
             keyboard.IgnoreHeldInput();
+            quitButton.IgnoreHeldInput();
         }
 
         public void Update(GameTime gameTime)
         {
             keyboard.Update();
+            quitButton.Update();
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
             pauseScreen.Draw(spriteBatch);
+            quitButton.Draw(spriteBatch);
         }
     }
 }

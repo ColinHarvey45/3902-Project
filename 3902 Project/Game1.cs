@@ -56,7 +56,7 @@ namespace CSE_3902_Project
 
             Solid.Load(GraphicsDevice);
 
-            states = new GameStateMachine(GraphicsDevice.Viewport.Bounds);
+            states = new GameStateMachine(GraphicsDevice.Viewport.Bounds, new QuitCommand(this));
             states.Reset();
             globalKeys = CreateGlobalKeys();
         }

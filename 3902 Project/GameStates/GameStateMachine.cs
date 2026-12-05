@@ -14,8 +14,8 @@ namespace GameStates
     // Which state the game is in (playing, paused, choosing an item, scrolling between rooms, game over or won),
     // and what those states share: Link, the dungeon's rooms, the HUD and the text writer.
     // Reset builds the dungeon afresh, which is how the game starts, and how it starts again after Link dies or wins.
-    // window is the game window, where the mouse can click
-    internal sealed class GameStateMachine(Rectangle window)
+    // window is the game window, where the mouse can click; quit is what the menus' QUIT button does
+    internal sealed class GameStateMachine(Rectangle window, ICommand quit)
     {
         private const int DungeonLevel = 1;
 
@@ -39,6 +39,9 @@ namespace GameStates
         public RoomManager Rooms { get; private set; }
         public Hud Hud { get; private set; }
         public TextRenderer Text { get; } = new();
+
+        // Closes the game; the menus' QUIT button runs it
+        public ICommand Quit { get; } = quit;
 
         // Every room as it is in its file, Link at the entrance with full hearts and nothing picked up, and playing
         public void Reset()
@@ -75,7 +78,7 @@ namespace GameStates
 
             // As in the NES, a warning beep while Link is down to his last heart, but not on the other screens
             bool lowOnHearts = Link.Health is > 0 and <= LowHealthHearts;
-            AudioManager.Instance.SetLowHealthAlarm(lowOnHearts && (Current == playing || Current is RoomTransitionState));
+            AudioManager.Instance.SetLowHealthAlarm(lowOnHearts && (Current == playing || Current is RoomTransitionState), gameTime);
         }
 
         public void Draw(SpriteBatch spriteBatch)

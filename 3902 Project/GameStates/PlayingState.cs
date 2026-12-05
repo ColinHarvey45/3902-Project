@@ -74,6 +74,11 @@ namespace GameStates
             keyboard.RegisterCommand(Keys.Z, swordAttack);
             keyboard.RegisterCommand(Keys.N, swordAttack);
 
+            // Holding the sword key after the swing charges the sword, and letting go charged is a spin attack
+            ICommand holdSword = new LinkHoldSwordCommand(link);
+            keyboard.RegisterHeldCommand(Keys.Z, holdSword);
+            keyboard.RegisterHeldCommand(Keys.N, holdSword);
+
             ICommand fireArrow = new LinkFireArrowCommand(link);
             keyboard.RegisterCommand(Keys.D1, fireArrow);
             keyboard.RegisterCommand(Keys.NumPad1, fireArrow);

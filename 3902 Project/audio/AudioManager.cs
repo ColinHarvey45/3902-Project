@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 using CSE_3902_Project;
@@ -13,11 +14,17 @@ namespace Audio
         // Well under the sound effects, so they stand out over it (the music file is much louder than they are)
         private const float MusicVolume = 0.3f;
 
+        // While Link is low on hearts the music is faster and higher, a little over two semitones (1 is an octave)
+        private const float LowHealthMusicPitch = 0.2f;
+
         private readonly Dictionary<Sound, SoundEffect> soundEffects = [];
         private SoundEffectInstance music;
 
-        // The warning beep, repeated for as long as Link is low on hearts
+        // The warning beep, repeated for the first few seconds that Link is low on hearts
+        private const float LowHealthBeepSeconds = 3f;
         private SoundEffectInstance lowHealthBeep;
+        private bool alarmOn;
+        private float beepTimeLeft;
 
         public static AudioManager Instance { get; } = new AudioManager();
 
@@ -60,15 +67,40 @@ namespace Audio
             music?.Stop();
         }
 
-        // Starts or stops the low-health beep; asking for it again while it is already on (or off) does nothing
-        public void SetLowHealthAlarm(bool on)
+        // Called every frame. While the alarm is on the music is faster and higher, and the beep sounds for its first
+        // few seconds only, however long Link stays low; it sounds again the next time the alarm comes on
+        public void SetLowHealthAlarm(bool on, GameTime gameTime)
         {
-            if (lowHealthBeep == null || on == (lowHealthBeep.State == SoundState.Playing))
+            float pitch = on ? LowHealthMusicPitch : 0f;
+            if (music != null && music.Pitch != pitch)
+                music.Pitch = pitch;
+
+            if (lowHealthBeep == null)
                 return;
 
-            if (on)
+            if (!on)
+            {
+                alarmOn = false;
+                StopBeep();
+                return;
+            }
+
+            if (!alarmOn)
+            {
+                alarmOn = true;
+                beepTimeLeft = LowHealthBeepSeconds;
                 lowHealthBeep.Play();
-            else
+                return;
+            }
+
+            beepTimeLeft -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (beepTimeLeft <= 0)
+                StopBeep();
+        }
+
+        private void StopBeep()
+        {
+            if (lowHealthBeep.State == SoundState.Playing)
                 lowHealthBeep.Stop();
         }
 
