@@ -15,18 +15,26 @@ namespace Projectiles
             return new Arrow(middle, direction);
         }
 
-        // Link's boomerang stuns enemies; middle is where its middle starts, and it comes back to thrower
-        public static IProjectile CreateLinkBoomerang(Vector2 middle, Direction direction, IBoomerangThrower thrower)
+        // Link's boomerang stuns enemies; middle is where its middle starts, and it comes back to thrower. The magic
+        // boomerang is blue and flies right across the screen, and hurts Goriya and Stalfos
+        public static IProjectile CreateLinkBoomerang(Vector2 middle, Direction direction, IBoomerangThrower thrower, bool isMagic)
         {
-            return new Boomerang(ProjectileSpriteFactory.Instance.CreateLinkBoomerangSprite(), middle, direction.ToVector(),
-                thrower, ProjectileOwner.Link);
+            ISprite sprite = isMagic
+                ? ProjectileSpriteFactory.Instance.CreateMagicBoomerangSprite()
+                : ProjectileSpriteFactory.Instance.CreateLinkBoomerangSprite();
+
+            return new Boomerang(sprite, middle, direction.ToVector(), thrower, ProjectileOwner.Link, isMagic);
         }
 
-        // A Goriya's boomerang hurts Link; it flies in direction, which may be any way, and comes back to thrower
-        public static IProjectile CreateGoriyaBoomerang(Vector2 middle, Vector2 direction, IBoomerangThrower thrower)
+        // A Goriya's boomerang hurts Link; it flies in direction, which may be any way, and comes back to thrower.
+        // Once Link has the magic boomerang, theirs are magic too: blue, and flying right across the screen
+        public static IProjectile CreateGoriyaBoomerang(Vector2 middle, Vector2 direction, IBoomerangThrower thrower, bool isMagic)
         {
-            return new Boomerang(ProjectileSpriteFactory.Instance.CreateGoriyaBoomerangSprite(), middle, direction,
-                thrower, ProjectileOwner.Enemy);
+            ISprite sprite = isMagic
+                ? ProjectileSpriteFactory.Instance.CreateMagicBoomerangSprite()
+                : ProjectileSpriteFactory.Instance.CreateGoriyaBoomerangSprite();
+
+            return new Boomerang(sprite, middle, direction, thrower, ProjectileOwner.Enemy, isMagic);
         }
 
         // position is the bomb's top-left corner
@@ -44,6 +52,12 @@ namespace Projectiles
         public static IProjectile CreateSwordSwing(Vector2 linkPosition, Vector2 linkMiddle, Direction facing, float duration)
         {
             return new SwordSwing(linkPosition, linkMiddle, facing, duration);
+        }
+
+        // The wave Link's sword sends out when the spin attack starts; middle is where the middle of the wave starts
+        public static IProjectile CreateSwordWave(Vector2 middle, Direction direction)
+        {
+            return new SwordWave(middle, direction);
         }
 
         // The spin attack: hits everything round Link, whose middle is linkMiddle

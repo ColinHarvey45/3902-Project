@@ -25,6 +25,9 @@ namespace Enemies
         private float hurtTimer;
 
         public int HitPoints { get; private set; }
+
+        // How much it started with
+        public int MaxHitPoints { get; }
         public bool IsInvincible { get; private set; }
         public bool IsDead => HitPoints <= 0;
 
@@ -37,6 +40,7 @@ namespace Enemies
         public EnemyHealth(int health = DefaultHealth, Sound hurtSound = Sound.EnemyHit)
         {
             HitPoints = health;
+            MaxHitPoints = health;
             this.hurtSound = hurtSound;
         }
 

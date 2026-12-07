@@ -18,6 +18,9 @@ namespace Player
         public bool HasMap { get; private set; }
         public bool HasCompass { get; private set; }
 
+        // The magic boomerang replaces his boomerang once he has found it
+        public bool HasMagicBoomerang { get; private set; }
+
         // Picking up the dungeon's piece of the triforce wins the game
         public bool HasTriforce { get; private set; }
 
@@ -44,6 +47,11 @@ namespace Player
         public void CollectCompass()
         {
             HasCompass = true;
+        }
+
+        public void CollectMagicBoomerang()
+        {
+            HasMagicBoomerang = true;
         }
 
         public void CollectTriforce()

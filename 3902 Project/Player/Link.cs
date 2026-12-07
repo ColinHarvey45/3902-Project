@@ -130,6 +130,13 @@ namespace Player
             Health = MaxHealth;
         }
 
+        // The Goriyas find out through projectiles, which they share with Link
+        public void CollectMagicBoomerang()
+        {
+            Inventory.CollectMagicBoomerang();
+            projectiles.MakeBoomerangsMagic();
+        }
+
         public void Update(GameTime gameTime)
         {
             arrowCooldownLeft = Math.Max(0f, arrowCooldownLeft - (float)gameTime.ElapsedGameTime.TotalSeconds);
@@ -183,6 +190,13 @@ namespace Player
             projectiles.Add(ProjectileFactory.CreateSwordSwing(Position, Center, Facing, duration));
         }
 
+        // Called by the spinning state as the spin starts: his sword sends a wave out the way he is facing, from just in
+        // front of him
+        public void FireSwordWave()
+        {
+            projectiles.Add(ProjectileFactory.CreateSwordWave(Center + Facing.ToVector() * TileSize, Facing));
+        }
+
         // Called by the spinning state: the spin lasts duration seconds and hits everything round him
         public void SpinSword(float duration)
         {
@@ -208,7 +222,7 @@ namespace Player
                     // (or cleared away when he leaves the room)
                     if (projectiles.Contains(boomerang)) return;
 
-                    boomerang = ProjectileFactory.CreateLinkBoomerang(Center, Facing, this);
+                    boomerang = ProjectileFactory.CreateLinkBoomerang(Center, Facing, this, Inventory.HasMagicBoomerang);
                     projectiles.Add(boomerang);
                     AudioManager.Instance.Play(Sound.ArrowBoomerang);
                     break;

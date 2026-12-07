@@ -16,5 +16,9 @@ namespace Interfaces
         // What the boomerang does: stops most enemies in their tracks for a moment, and kills the smallest
         public void Stun();
 
+        // What the magic boomerang does: the same as the boomerang, except to the tougher enemies (Goriya and
+        // Stalfos), which it hurts instead, enough that a second hit kills them. hitFrom is where it hit from
+        public void HitByMagicBoomerang(Vector2 hitFrom);
+
     }
 }

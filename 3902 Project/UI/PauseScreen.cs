@@ -61,7 +61,7 @@ namespace UI
 
         private readonly ISprite inventoryPanel = HudSpriteFactory.Instance.CreateInventoryPanelSprite();
         private readonly ISprite mapPanel = HudSpriteFactory.Instance.CreateMapPanelSprite();
-        private readonly Dictionary<SecondaryItem, ISprite> itemIcons = [];
+        private readonly ItemIcons itemIcons = new();
         private readonly ISprite mapIcon = ItemSpriteFactory.Instance.CreateMapSprite();
         private readonly ISprite compassIcon = ItemSpriteFactory.Instance.CreateCompassSprite();
 
@@ -84,9 +84,6 @@ namespace UI
             this.link = link;
             this.rooms = rooms;
             this.hud = hud;
-
-            foreach (SecondaryItem item in Enum.GetValues<SecondaryItem>())
-                itemIcons[item] = ItemSpriteFactory.Instance.CreateInventorySprite(item);
         }
 
         // Called when the game is paused: the highlight starts on the item Link has equipped
@@ -125,10 +122,10 @@ namespace UI
         // The equipped item in its own box, then every item Link can choose, with the highlight on one of them
         private void DrawItems(SpriteBatch spriteBatch)
         {
-            itemIcons[link.EquippedItem].Draw(spriteBatch, Screen(InventoryPanelAt, EquippedItemAt));
+            itemIcons.For(link.EquippedItem, link.Inventory).Draw(spriteBatch, Screen(InventoryPanelAt, EquippedItemAt));
 
             foreach ((SecondaryItem item, Point at) in Choices)
-                itemIcons[item].Draw(spriteBatch, Screen(InventoryPanelAt, at));
+                itemIcons.For(item, link.Inventory).Draw(spriteBatch, Screen(InventoryPanelAt, at));
 
             Point itemAt = Choices[selected].At;
             Point corner = new(itemAt.X - CursorInset, itemAt.Y);

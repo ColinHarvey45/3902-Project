@@ -90,6 +90,18 @@ namespace Enemies
                 stunTimeLeft = StunTime;
         }
 
+        // The enemies the magic boomerang hurts (Goriya and Stalfos); it stuns or kills the rest as the boomerang does
+        protected virtual bool HurtByMagicBoomerang => false;
+
+        // Each hit takes off half the enemy's full health, rounded up, so two hits kill it
+        public void HitByMagicBoomerang(Vector2 hitFrom)
+        {
+            if (HurtByMagicBoomerang)
+                TakeDamage((Health.MaxHitPoints + 1) / 2, hitFrom);
+            else
+                Stun();
+        }
+
         // Straight back along whichever way the blow mostly came from
         private void KnockBackFrom(Vector2 hitFrom)
         {

@@ -29,11 +29,17 @@ namespace Sprites
         private static readonly Rectangle KeyFrame = new(240, 0, 8, 16);
         private static readonly Rectangle CompassFrame = new(258, 1, 11, 12);
 
+        // The magic boomerang spins through three frames of different sizes, which are on the Link sheet (see
+        // ProjectileSpriteFactory for the same frames as it flies). Each is centred in the 8 x 16 slot an item sits in
+        private const float MagicBoomerangFrameTime = 0.1f;
+        private static readonly Rectangle[] MagicBoomerangFrames = [new(92, 179, 5, 8), new(100, 179, 8, 8), new(109, 181, 8, 5)];
+
         // The slots for Link's items on the HUD and the pause screen are 8 x 16
         private const int SlotWidth = 8;
         private const int SlotHeight = 16;
 
         private Texture2D texture;
+        private Texture2D linkTexture;
 
         public static ItemSpriteFactory Instance { get; } = new ItemSpriteFactory();
 
@@ -44,6 +50,7 @@ namespace Sprites
         public void LoadAllTextures(ContentManager content)
         {
             texture = content.Load<Texture2D>(ContentNames.ItemsSheet);
+            linkTexture = content.Load<Texture2D>(ContentNames.LinkSheet);
         }
 
         public ISprite CreateHeartSprite() => Flashing(HeartFrames);
@@ -62,6 +69,23 @@ namespace Sprites
         public ISprite CreateBombSprite() => Still(BombFrame);
         public ISprite CreateBowSprite() => Still(BowFrame);
         public ISprite CreateSwordSprite() => Still(SwordFrame);
+        // Lying in the room, it spins
+        public ISprite CreateMagicBoomerangSprite()
+        {
+            SpriteFrame[] frames = new SpriteFrame[MagicBoomerangFrames.Length];
+            for (int i = 0; i < frames.Length; i++)
+                frames[i] = new SpriteFrame(MagicBoomerangFrames[i], SpriteEffects.None, CentredInSlot(MagicBoomerangFrames[i]));
+
+            return new Sprite(linkTexture, frames, MagicBoomerangFrameTime, loops: true);
+        }
+
+        // In a slot on the HUD or the pause screen it holds still, as the boomerang's picture does
+        public ISprite CreateMagicBoomerangInventorySprite()
+        {
+            Rectangle frame = MagicBoomerangFrames[0];
+            return new Sprite(linkTexture, new SpriteFrame(frame, SpriteEffects.None, CentredInSlot(frame)));
+        }
+
         public ISprite CreateKeySprite() => Still(KeyFrame);
         public ISprite CreateCompassSprite() => Still(CompassFrame);
 

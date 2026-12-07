@@ -7,7 +7,7 @@ using CSE_3902_Project;
 
 namespace Sprites
 {
-    // Builds the sprites for things that are thrown, fired or placed: arrows, boomerangs, bombs
+    // Builds the sprites for things that are thrown, fired or placed: arrows, boomerangs, Link's sword wave, bombs
     internal sealed class ProjectileSpriteFactory
     {
         private const float BoomerangFrameTime = 0.1f;
@@ -17,6 +17,12 @@ namespace Sprites
         private static readonly Rectangle ArrowUpFrame = new(3, 175, 5, 16);
         private static readonly Rectangle ArrowRightFrame = new(10, 180, 16, 5);
         private static readonly Rectangle[] LinkBoomerangFrames = [new(64, 179, 9, 8), new(73, 179, 9, 8), new(82, 179, 9, 8)];
+        // The magic boomerang spins through three frames, like the boomerang's, a little further along the sheet
+        private static readonly Rectangle[] MagicBoomerangFrames = [new(91, 179, 9, 8), new(100, 179, 9, 8), new(109, 179, 9, 8)];
+
+        // The wave, 16 x 16: blue arcs flying up (turned over for down) and flying right (turned over for left)
+        private static readonly Rectangle WaveUpFrame = new(222, 144, 16, 16);
+        private static readonly Rectangle WaveRightFrame = new(290, 144, 16, 16);
         private static readonly Rectangle BombFrame = new(129, 175, 8, 14);
         private static readonly Rectangle[] ExplosionFrames = [new(138, 175, 16, 16), new(155, 175, 16, 16), new(172, 175, 16, 16)];
 
@@ -65,6 +71,25 @@ namespace Sprites
         public ISprite CreateLinkBoomerangSprite()
         {
             return new Sprite(linkTexture, Centred(LinkBoomerangFrames), BoomerangFrameTime, loops: true);
+        }
+
+        // Blue, and used for Goriya's too once Link has found it
+        public ISprite CreateMagicBoomerangSprite()
+        {
+            return new Sprite(linkTexture, Centred(MagicBoomerangFrames), BoomerangFrameTime, loops: true);
+        }
+
+        public ISprite CreateWaveSprite(Direction direction)
+        {
+            SpriteFrame frame = direction switch
+            {
+                Direction.Up => Centred(WaveUpFrame),
+                Direction.Down => Centred(WaveUpFrame, SpriteEffects.FlipVertically),
+                Direction.Left => Centred(WaveRightFrame, SpriteEffects.FlipHorizontally),
+                _ => Centred(WaveRightFrame)
+            };
+
+            return new Sprite(linkTexture, frame);
         }
 
         public ISprite CreateBombSprite()

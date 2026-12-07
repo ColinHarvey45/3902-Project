@@ -32,6 +32,9 @@ namespace Interfaces
         // The rupees, keys and bombs he is carrying
         public PlayerInventory Inventory { get; }
 
+        // He has found the magic boomerang: his boomerang is that from now on, and so are the Goriyas'
+        public void CollectMagicBoomerang();
+
         // The item in his B slot, which is the one he uses with the B key; it is chosen on the pause screen
         public SecondaryItem EquippedItem { get; set; }
 

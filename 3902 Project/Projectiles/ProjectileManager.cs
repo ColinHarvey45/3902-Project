@@ -14,6 +14,15 @@ namespace Projectiles
         private readonly List<IProjectile> projectiles = new();
         public IReadOnlyList<IProjectile> ActiveProjectiles => projectiles;
 
+        // True once Link has found the magic boomerang, after which the Goriyas' boomerangs are magic too (it stays true
+        // when Link changes room, so it isn't cleared with the projectiles)
+        public bool BoomerangsAreMagic { get; private set; }
+
+        public void MakeBoomerangsMagic()
+        {
+            BoomerangsAreMagic = true;
+        }
+
         public void Add(IProjectile projectile)
         {
             projectiles.Add(projectile);

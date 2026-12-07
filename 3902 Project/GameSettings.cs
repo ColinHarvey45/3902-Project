@@ -6,6 +6,9 @@ namespace CSE_3902_Project
         // How fast Link walks, and how fast he steps sideways round a corner he has caught (see CollisionManager)
         public const float LinkWalkSpeed = 3f; // pixels per frame
 
+        // How much health a hit from Link's sword takes off an enemy; his sword's wave does the same
+        public const int SwordDamage = 1;
+
         // Random chances are given as a percentage, out of this many
         public const int Percent = 100;
     }

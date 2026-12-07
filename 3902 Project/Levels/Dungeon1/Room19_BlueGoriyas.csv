@@ -1,0 +1,25 @@
+# Level 1 (added): 4 blue Goriyas, each with half as much health again as a red one. The magic boomerang appears in
+# the middle of the room once they are all dead; it replaces Link's boomerang, and the Goriyas' boomerangs become
+# magic too, flying right across the screen.
+# Not in the NES: two rooms east of the entrance, past the Stalfos room, at room 5 across and 6 down on the map.
+# Line kinds and symbols are explained at the top of Rooms/RoomLoader.cs
+
+Map,5,6
+Door,Up,Wall
+Door,Left,OpenDoor
+Door,Right,Wall
+Door,Down,Wall
+
+Floor,............
+Floor,.Q........Q.
+Floor,............
+Floor,............
+Floor,............
+Floor,.Q........Q.
+Floor,............
+
+Enemy,BlueGoriya,3,1
+Enemy,BlueGoriya,8,1
+Enemy,BlueGoriya,3,5
+Enemy,BlueGoriya,8,5
+Reward,MagicBoomerangItem,5.75,3

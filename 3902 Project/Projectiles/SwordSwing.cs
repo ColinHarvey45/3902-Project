@@ -1,4 +1,5 @@
 using Colliders;
+using CSE_3902_Project;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -12,8 +13,6 @@ namespace Projectiles
     // a moment) and knocks them back away from Link. It isn't drawn; Link's attacking sprite shows the sword
     internal sealed class SwordSwing : IProjectile
     {
-        private const int SwordDamage = 1;
-
         // The hitbox is 12 x 12 sheet pixels, one tile (16 sheet pixels) in front of Link
         private const float Reach = 16 * Sprite.Scale;
         private const int HitboxSize = (int)(12 * Sprite.Scale);
@@ -40,7 +39,7 @@ namespace Projectiles
 
         public void HitEnemy(IDamageable enemy)
         {
-            enemy.TakeDamage(SwordDamage, linkMiddle);
+            enemy.TakeDamage(GameSettings.SwordDamage, linkMiddle);
         }
 
         // Hitting something doesn't stop the swing

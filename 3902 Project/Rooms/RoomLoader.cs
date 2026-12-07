@@ -96,6 +96,7 @@ namespace Rooms
             [nameof(Gel)] = position => new Gel(position),
             [nameof(Keese)] = position => new Keese(position),
             [nameof(Goriya)] = position => new Goriya(position, projectiles),
+            [nameof(BlueGoriya)] = position => new BlueGoriya(position, projectiles),
             [nameof(Wallmaster)] = position => new Wallmaster(position),
             [nameof(BladeTrap)] = position => new BladeTrap(position),
             [nameof(Aquamentus)] = position => new Aquamentus(position, projectiles)
@@ -118,6 +119,7 @@ namespace Rooms
             [nameof(Compass)] = position => new Compass(position),
             [nameof(Bow)] = position => new Bow(position),
             [nameof(BoomerangItem)] = position => new BoomerangItem(position),
+            [nameof(MagicBoomerangItem)] = position => new MagicBoomerangItem(position),
             [nameof(BombItem)] = position => new BombItem(position),
             [nameof(Clock)] = position => new Clock(position)
         };

@@ -1,11 +1,9 @@
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Player;
 using Rooms;
 using Sprites;
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 
 namespace UI
@@ -71,7 +69,7 @@ namespace UI
         private readonly ISprite mapRoom = HudSpriteFactory.Instance.CreateMapRoomSprite();
 
         // The B slot shows whichever item Link has equipped, and the A slot his sword
-        private readonly Dictionary<SecondaryItem, ISprite> bItems = [];
+        private readonly ItemIcons itemIcons = new();
         private readonly ISprite aItem = ItemSpriteFactory.Instance.CreateSwordSprite();
 
         // Where the top-left corner of the HUD is on screen this time it is drawn
@@ -86,9 +84,6 @@ namespace UI
 
             for (int digit = 0; digit < digits.Length; digit++)
                 digits[digit] = HudSpriteFactory.Instance.CreateDigitSprite(digit);
-
-            foreach (SecondaryItem item in Enum.GetValues<SecondaryItem>())
-                bItems[item] = ItemSpriteFactory.Instance.CreateInventorySprite(item);
         }
 
         // At the top of the screen
@@ -113,7 +108,7 @@ namespace UI
             DrawCount(spriteBatch, KeyCounterAt, link.Inventory.Keys);
             DrawCount(spriteBatch, BombCounterAt, link.Inventory.Bombs);
 
-            bItems[link.EquippedItem].Draw(spriteBatch, Screen(BItemAt));
+            itemIcons.For(link.EquippedItem, link.Inventory).Draw(spriteBatch, Screen(BItemAt));
             // The sword is 7 pixels wide in a slot 8 wide, so it is shifted half a pixel to sit in the middle
             aItem.Draw(spriteBatch, Screen(AItemAt) + new Vector2(Scale / 2f, 0));
 

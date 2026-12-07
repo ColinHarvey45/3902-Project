@@ -6,12 +6,18 @@ using Sprites;
 
 namespace Projectiles
 {
-    // Flies out in a straight line, then turns back and flies to whoever threw it until they catch it
+    // Flies out in a straight line, then turns back and flies to whoever threw it until they catch it.
+    // The magic boomerang (Link's once he has found it, and then every Goriya's) is the same, except that it flies
+    // out until it hits something, which is the far side of the screen, and it hurts the enemies it hits
     internal sealed class Boomerang : IProjectile
     {
         private const float Speed = 250f; // pixels per second
-        // How long it flies out before turning back; it will also turn back when it hits something once collisions are added
+        // How long it flies out before turning back; it also turns back when it hits something
         private const float TravelTime = 1.5f;
+
+        // The magic boomerang's is far longer than it takes to cross the screen (about 4 seconds), so that it only
+        // turns back when it hits the wall on the far side
+        private const float MagicTravelTime = 10f;
         // How close it has to come back to its thrower to count as caught
         private const float CatchDistance = 8f;
         private const int ColliderWidth = (int)(8 * Sprite.Scale);
@@ -24,6 +30,8 @@ namespace Projectiles
         private Vector2 position; // the middle of the boomerang
         private readonly Vector2 velocity;
         private readonly IBoomerangThrower thrower;
+        private readonly bool isMagic;
+        private readonly float travelTime;
 
         private float timeFlyingOut;
         private bool isReturning;
@@ -33,13 +41,16 @@ namespace Projectiles
         public ProjectileOwner Owner { get; }
         public bool IsBlast => false;
 
-        public Boomerang(ISprite sprite, Vector2 spawnPosition, Vector2 direction, IBoomerangThrower thrower, ProjectileOwner owner)
+        public Boomerang(ISprite sprite, Vector2 spawnPosition, Vector2 direction, IBoomerangThrower thrower, ProjectileOwner owner,
+            bool isMagic = false)
         {
             this.sprite = sprite;
             this.position = spawnPosition;
             this.velocity = direction * Speed;
             this.thrower = thrower;
             Owner = owner;
+            this.isMagic = isMagic;
+            travelTime = isMagic ? MagicTravelTime : TravelTime;
 
             Collider = new BoxCollider(new Rectangle(0, 0, ColliderWidth, ColliderHeight), ColliderOffset);
             Collider.Update(position);
@@ -56,7 +67,7 @@ namespace Projectiles
                 position += velocity * deltaTime;
                 timeFlyingOut += deltaTime;
 
-                if (timeFlyingOut >= TravelTime)
+                if (timeFlyingOut >= travelTime)
                     isReturning = true;
             }
             else
@@ -82,10 +93,14 @@ namespace Projectiles
             sprite.Draw(spriteBatch, position);
         }
 
-        // Link's boomerang doesn't hurt: it stuns (see IDamageable.Stun)
+        // Link's boomerang doesn't hurt: it stuns (see IDamageable.Stun). The magic one also hurts the tougher
+        // enemies (see IDamageable.HitByMagicBoomerang)
         public void HitEnemy(IDamageable enemy)
         {
-            enemy.Stun();
+            if (isMagic)
+                enemy.HitByMagicBoomerang(position);
+            else
+                enemy.Stun();
         }
 
         // Turns back when it hits something

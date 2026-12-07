@@ -8,7 +8,8 @@ using System;
 namespace Player.States
 {
     // The spin attack: Link turns all the way round with his sword out, hitting everything around him (the swing
-    // is one of his projectiles, see SpinSwing). He stays where he is, and ignores input, until it is over
+    // is one of his projectiles, see SpinSwing), and his sword sends a wave out the way he was facing when it began
+    // (see SwordWave). He stays where he is, and ignores input, until it is over
     internal sealed class LinkSpinningState : ILinkState
     {
         private const float SpinDuration = 0.4f; // seconds
@@ -29,6 +30,7 @@ namespace Player.States
             sprite = SpriteForQuarter(0);
 
             link.SpinSword(SpinDuration);
+            link.FireSwordWave();
             AudioManager.Instance.Play(Sound.SwordSlash);
         }
 

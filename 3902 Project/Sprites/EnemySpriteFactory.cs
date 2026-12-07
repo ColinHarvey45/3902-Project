@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using CSE_3902_Project;
+using System;
 
 namespace Sprites
 {
@@ -20,6 +21,9 @@ namespace Sprites
         private static readonly Rectangle GoriyaDownFrame = new(224, 11, 16, 16);
         private static readonly Rectangle GoriyaUpFrame = new(240, 11, 16, 16);
         private static readonly Rectangle[] GoriyaRightFrames = [new(256, 11, 16, 16), new(274, 11, 16, 16)];
+
+        // The blue Goriya has the same frames as the red one, this many pixels further down the sheet
+        private const int BlueGoriyaRowOffset = 17;
 
         private static readonly Rectangle[] WallmasterFrames = [new(393, 11, 16, 16), new(409, 11, 16, 16)];
         private static readonly Rectangle BladeTrapFrame = new(164, 59, 16, 16);
@@ -80,14 +84,32 @@ namespace Sprites
         // Goriya has a different look for each way it can walk
         public ISprite CreateGoriyaSprite(Vector2 direction)
         {
-            if (direction.Y < 0)
-                return Walking(SpriteFrame.Flicker(GoriyaUpFrame));
-            if (direction.Y > 0)
-                return Walking(SpriteFrame.Flicker(GoriyaDownFrame));
-            if (direction.X < 0)
-                return Walking(SpriteFrame.FromSources(GoriyaRightFrames, SpriteEffects.FlipHorizontally));
+            return GoriyaSprite(direction, 0);
+        }
 
-            return Walking(SpriteFrame.FromSources(GoriyaRightFrames));
+        public ISprite CreateBlueGoriyaSprite(Vector2 direction)
+        {
+            return GoriyaSprite(direction, BlueGoriyaRowOffset);
+        }
+
+        // rowOffset is how far down the sheet the colour of Goriya is from the red one
+        private Sprite GoriyaSprite(Vector2 direction, int rowOffset)
+        {
+            if (direction.Y < 0)
+                return Walking(SpriteFrame.Flicker(Lowered(GoriyaUpFrame, rowOffset)));
+            if (direction.Y > 0)
+                return Walking(SpriteFrame.Flicker(Lowered(GoriyaDownFrame, rowOffset)));
+
+            Rectangle[] rightFrames = Array.ConvertAll(GoriyaRightFrames, frame => Lowered(frame, rowOffset));
+            if (direction.X < 0)
+                return Walking(SpriteFrame.FromSources(rightFrames, SpriteEffects.FlipHorizontally));
+
+            return Walking(SpriteFrame.FromSources(rightFrames));
+        }
+
+        private static Rectangle Lowered(Rectangle source, int pixels)
+        {
+            return new Rectangle(source.X, source.Y + pixels, source.Width, source.Height);
         }
 
         // A hand that opens and closes as it moves

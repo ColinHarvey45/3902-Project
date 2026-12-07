@@ -15,5 +15,7 @@ namespace Enemies.Wanderers
             Health = new EnemyHealth(StalfosHealth);
             Sprite = EnemySpriteFactory.Instance.CreateStalfosSprite();
         }
+
+        protected override bool HurtByMagicBoomerang => true;
     }
 }

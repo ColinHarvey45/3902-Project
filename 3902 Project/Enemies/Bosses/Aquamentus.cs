@@ -90,6 +90,8 @@ namespace Enemies.Bosses
         // The boomerang just bounces off it
         public void Stun() { }
 
+        public void HitByMagicBoomerang(Vector2 hitFrom) { }
+
         public void Update(GameTime gameTime)
         {
             if (IsDead)
