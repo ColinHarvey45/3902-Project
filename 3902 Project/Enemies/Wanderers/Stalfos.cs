@@ -6,8 +6,8 @@ namespace Enemies.Wanderers
 {
     internal sealed class Stalfos : WanderingEnemy
     {
-        // Two sword hits, as in the NES
-        private const int StalfosHealth = 2;
+        // One sword hit kills it, as we found playing the NES (so the magic boomerang kills it outright too)
+        private const int StalfosHealth = 1;
 
         public Stalfos(Vector2 startPosition)
             : base(startPosition)
