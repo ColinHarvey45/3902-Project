@@ -46,6 +46,11 @@ namespace Rooms
         // As in the NES, only one enemy hiding in the walls (a Wallmaster) is out at a time
         private const int HidingEnemiesOutAtOnce = 1;
 
+        // The spots tried for something dropped on the floor are a sheet pixel apart (see NearestClearSpot), out to
+        // as far as the whole width of the room, which reaches the floor from anywhere
+        private const int ClearSpotStep = (int)Sprite.Scale; // pixels
+        private const int MostClearSpotRings = RoomLayout.RoomColumns * RoomLayout.TileSize / ClearSpotStep;
+
         // Where the room is on the dungeon map in the HUD (column and row, counted from 0), or null for
         // a room that isn't on it, like the test room and the underground passage
         public Point? MapPosition { get; private set; }
@@ -210,7 +215,8 @@ namespace Rooms
         }
 
         // Enemies that have died disappear from the room for good, leaving a burst of light where they were, and
-        // whatever they were carrying, or sometimes an item (see ItemDrops); a Zol that split leaves its two Gels instead
+        // whatever they were carrying, or sometimes an item (see ItemDrops), on the nearest clear floor; a Zol that
+        // split leaves its two Gels instead
         public void RemoveDeadEnemies()
         {
             List<IEnemy> dead = enemies.FindAll(enemy => enemy is IDamageable { IsDead: true });
@@ -227,9 +233,75 @@ namespace Rooms
 
                 Vector2 middle = enemy.Collider.GetCollider().Center.ToVector2();
                 IItem drop = carriedItems.Remove(enemy, out IItem carried) ? carried : ItemDrops.Roll(middle);
-                drop?.CenterOn(middle);
+                if (drop != null)
+                    PutOnClearFloor(drop, middle);
+
                 deathPuffs.Add(new DeathPuff(middle, drop));
             }
+        }
+
+        // The middle of the spot nearest to middle where something size big lies wholly on the floor, clear of the
+        // walls and every solid block (water, statues, fires and closed doors too), so that whatever an enemy drops
+        // can be picked up even when it died over a block, as Keese often do. middle itself if that is clear
+        public Vector2 NearestClearSpot(Vector2 middle, Point size)
+        {
+            if (IsClearFloor(middle, size))
+                return middle;
+
+            // The spots tried line up with the floor's tiles, so that something a tile tall can still fit exactly
+            // between a wall and a row of blocks. They start from the one closest to middle
+            Vector2 firstOnFloor = RoomLayout.FloorOrigin + size.ToVector2() / 2f;
+            Vector2 closest = firstOnFloor + Vector2.Round((middle - firstOnFloor) / ClearSpotStep) * ClearSpotStep;
+
+            Vector2 nearest = middle;
+            float nearestDistance = float.MaxValue;
+
+            // Square rings of spots round that one, a step further out each time, until a ring is further away than
+            // the nearest clear spot found so far. Every spot on a ring is more than ring - 1 steps from middle,
+            // because the first spot is at most half a step off it
+            for (int ring = 0; (ring - 1) * ClearSpotStep < nearestDistance && ring <= MostClearSpotRings; ring++)
+            {
+                foreach (Vector2 spot in SpotsAround(closest, ring))
+                {
+                    float distance = Vector2.Distance(spot, middle);
+                    if (distance < nearestDistance && IsClearFloor(spot, size))
+                    {
+                        nearest = spot;
+                        nearestDistance = distance;
+                    }
+                }
+            }
+
+            return nearest;
+        }
+
+        // The spots ring steps out from centre, along the four sides of a square round it (centre itself for ring 0)
+        private static IEnumerable<Vector2> SpotsAround(Vector2 centre, int ring)
+        {
+            if (ring == 0)
+                yield return centre;
+
+            for (int along = -ring; along < ring; along++)
+            {
+                yield return centre + new Vector2(along, -ring) * ClearSpotStep;
+                yield return centre + new Vector2(ring, along) * ClearSpotStep;
+                yield return centre + new Vector2(-along, ring) * ClearSpotStep;
+                yield return centre + new Vector2(-ring, -along) * ClearSpotStep;
+            }
+        }
+
+        private bool IsClearFloor(Vector2 middle, Point size)
+        {
+            Rectangle box = new((int)(middle.X - size.X / 2f), (int)(middle.Y - size.Y / 2f), size.X, size.Y);
+
+            return RoomLayout.FloorBounds.Contains(box)
+                && !Walls.Any(wall => wall.Intersects(box))
+                && !blocks.Any(block => block.IsSolid && block.Collider.GetCollider().Intersects(box));
+        }
+
+        private void PutOnClearFloor(IItem item, Vector2 middle)
+        {
+            item.CenterOn(NearestClearSpot(middle, item.Collider.GetCollider().Size));
         }
 
         // Once a burst has gone, whatever the enemy dropped is left lying there
@@ -319,9 +391,13 @@ namespace Rooms
             }
         }
 
-        // Once the last enemy's burst has gone, the room's rewards appear, with the NES's chime
+        // Once the last enemy's burst has gone, the room's rewards appear, with the NES's chime, on clear floor even
+        // if the room file put one over a block
         private void GiveRewards()
         {
+            foreach (IItem reward in rewards)
+                PutOnClearFloor(reward, reward.Collider.GetCollider().Center.ToVector2());
+
             items.AddRange(rewards);
             rewards.Clear();
             AudioManager.Instance.Play(Sound.KeyAppear);
