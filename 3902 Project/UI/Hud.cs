@@ -142,20 +142,28 @@ namespace UI
             }
         }
 
-        // A block for every room that has a place on the map, and a marker on the one Link is in
+        // As in the NES, the rooms only appear once Link has found the dungeon's map, but the marker on the room he is
+        // in is always there
         private void DrawMap(SpriteBatch spriteBatch)
         {
-            foreach (Room room in rooms.AllRooms)
+            if (link.Inventory.HasMap)
             {
-                if (room.MapPosition is Point cell)
-                    mapRoom.Draw(spriteBatch, Screen(MapRoomAt(cell)));
+                foreach (Room room in rooms.AllRooms)
+                {
+                    if (room.MapPosition is Point cell)
+                        mapRoom.Draw(spriteBatch, Screen(MapRoomAt(cell)));
+                }
             }
 
             if (rooms.CurrentRoom.MapPosition is Point here)
-            {
-                Point origin = MapRoomAt(here);
-                Fill(spriteBatch, new Rectangle(origin.X + MapMarker.X, origin.Y + MapMarker.Y, MapMarker.Width, MapMarker.Height), MapMarkerColor);
-            }
+                DrawMarker(spriteBatch, here, MapMarkerColor);
+        }
+
+        // A marker inside the given room's place on the map
+        private void DrawMarker(SpriteBatch spriteBatch, Point cell, Color color)
+        {
+            Point room = MapRoomAt(cell);
+            Fill(spriteBatch, new Rectangle(room.X + MapMarker.X, room.Y + MapMarker.Y, MapMarker.Width, MapMarker.Height), color);
         }
 
         private static Point MapRoomAt(Point cell)
