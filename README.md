@@ -47,6 +47,13 @@ The number keys on the numpad work too. While a Wallmaster is holding Link, he c
 
 Rooms go in the order of the list below and wrap around at both ends, so the test room is just before the entrance. Clicks only count inside the game window, and holding a button down changes the room only once.
 
+### Cheat codes
+Typed while playing, with the arrow keys or with WASD. Link still walks while a code is typed, and each code has to be typed all one way (all arrows, or all WASD).
+
+| Code | What it does |
+|---|---|
+| ↑ ↑ ↓ ↓ ← → ← → (or W W S S A D A D) | Fills all of Link's hearts, with the "secret" sound |
+
 ## The rooms
 
 The test room comes first, then the dungeon's rooms, roughly in the order you would explore them. Their layouts, doors, enemies, items and keys were read off the Level 1 map at NESMaps (see Credits), and each room's `Map` line puts it in the same place on the dungeon map, which is how the game knows which room is through each door.
@@ -222,7 +229,7 @@ These are deliberate, or left for later:
 | `audio/` | `AudioManager`, which plays the music and sound effects |
 | `Sprites/` | The `Sprite` class and one sprite factory per kind of object |
 | `Commands/` | One command per action a key or mouse button can trigger |
-| `Input/` | The keyboard and mouse controllers |
+| `Input/` | The keyboard and mouse controllers, and 'CheatCodeController', which watches for cheat codes typed on the keyboard |
 | `Movement/` | Random wandering shared by enemies and the fairy |
 | `Interfaces/` | The interfaces everything above implements |
 
