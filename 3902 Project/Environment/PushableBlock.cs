@@ -17,7 +17,10 @@ namespace Environment
     internal sealed class PushableBlock : IPushableBlock
     {
         private const int FramesToPush = 30; // half a second
-        private const float SlideSpeed = 2f; // pixels per frame, so the tile takes half a second
+
+        // Slowly, so the push is easy to see: Link, still pushing, walks along right behind it, as walls and blocks
+        // keep pushing him back out of it (see MovementCollisions)
+        private const float SlideSpeed = 1f; // pixels per frame, so the tile takes just over a second
 
         private readonly ISprite sprite = BlockSpriteFactory.Instance.CreateSquareBlockSprite();
         private Vector2 position;
