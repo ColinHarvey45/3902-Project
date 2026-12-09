@@ -1,7 +1,8 @@
 namespace Interfaces
 {
-    // A block that appears in a puff of smoke along with the enemies and NPCs each time Link comes into its room,
-    // like the fires beside the Old Man (see Room.Enter). Until the smoke clears it isn't updated or drawn
+    // Something that appears in a puff of smoke each time Link comes into its room, and is told when the smoke has
+    // cleared: the Old Man, and the fires beside him (see Room.Enter). Every enemy and NPC appears that way, but a
+    // block only does if it is one of these. Until the smoke clears it isn't updated or drawn
     internal interface IAppearsOnEntry
     {
 

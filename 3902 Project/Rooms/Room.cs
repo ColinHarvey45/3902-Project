@@ -288,7 +288,7 @@ namespace Rooms
                 OpenShutters();
         }
 
-        // Once the smoke has cleared, the blocks that appeared from it are told so
+        // Once the smoke has cleared, the Old Man and his fires are told so
         private void UpdateSpawnClouds(GameTime gameTime)
         {
             foreach (SpawnCloud spawnCloud in spawnClouds)
@@ -298,11 +298,8 @@ namespace Rooms
             if (IsAppearing)
                 return;
 
-            foreach (IBlock block in blocks)
-            {
-                if (block is IAppearsOnEntry appeared)
-                    appeared.Appear();
-            }
+            foreach (IAppearsOnEntry appeared in blocks.OfType<IAppearsOnEntry>().Concat(npcs.OfType<IAppearsOnEntry>()))
+                appeared.Appear();
         }
 
         private void UpdateCharacters(GameTime gameTime)

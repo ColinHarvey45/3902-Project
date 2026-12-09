@@ -10,9 +10,9 @@ using UI;
 
 namespace Npcs
 {
-    // Stands in place between the fires and, as Link comes in, writes out his hint across the top of the room a
-    // letter at a time, as in the NES. Attacking him sets off the fires (see FireBlock)
-    internal sealed class OldMan(Vector2 position) : INpc
+    // Appears between the fires as Link comes in, and writes out his hint across the top of the room a letter at a
+    // time, as in the NES. Attacking him sets off the fires (see FireBlock)
+    internal sealed class OldMan(Vector2 position) : INpc, IAppearsOnEntry
     {
         // As the NES has it, spelling and all
         private static readonly string[] Message = ["EASTMOST PENNINSULA", "IS THE SECRET."];
@@ -33,7 +33,14 @@ namespace Npcs
         public ICollider Collider { get; } =
             new BoxCollider(new Rectangle((int)position.X, (int)position.Y, RoomLayout.TileSize, RoomLayout.TileSize));
 
-        // Only called while Link is in his room, so the message starts as Link comes in
+        // Each time Link comes back, the message types out again from the first letter
+        public void Appear()
+        {
+            lettersShown = 0;
+            letterTimer = 0f;
+        }
+
+        // Only called while Link is in his room, once the Old Man has appeared
         public void Update(GameTime gameTime)
         {
             if (lettersShown == MessageLength)
