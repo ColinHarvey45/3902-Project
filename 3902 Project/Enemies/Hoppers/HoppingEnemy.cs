@@ -22,10 +22,15 @@ namespace Enemies.Hoppers
         // How many frames it has been resting for; 0 while it hops
         protected int FramesRested { get; private set; }
 
+        // A tile big, with the usual hitbox in the middle of it (see WanderingEnemy), like the Zol
+        protected HoppingEnemy(Vector2 startPosition, float hopSpeed, float hopTime, float shortestRest, float longestRest)
+            : this(startPosition, hopSpeed, hopTime, shortestRest, longestRest,
+                DefaultColliderSize, DefaultColliderSize, DefaultColliderOffset)
+        {
+        }
+
         protected HoppingEnemy(Vector2 startPosition, float hopSpeed, float hopTime, float shortestRest, float longestRest,
-            int colliderWidth = DefaultColliderSize,
-            int colliderHeight = DefaultColliderSize,
-            Point colliderOffset = default)
+            int colliderWidth, int colliderHeight, Point colliderOffset)
             : base(startPosition, RandomMovement.FourDirections, DefaultDirectionChangeTime,
                 colliderWidth, colliderHeight, colliderOffset)
         {

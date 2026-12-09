@@ -23,9 +23,14 @@ namespace Enemies.Hoppers
         private const int FramesOnEachSide = 2;
         private static readonly Vector2 Shake = new(Sprites.Sprite.Scale, 0);
 
+        // Its picture is a blob 8 sheet pixels across, in the top corner of its frame; drawn this far in, the blob is
+        // in the middle of its tile, as in the NES, and its hitbox is centred on the tile too. So, like every other
+        // enemy, it takes up its whole tile, and stops a little short of blocks rather than sinking into them
+        private static readonly Vector2 BlobInMiddle = new(3 * Sprites.Sprite.Scale, 3 * Sprites.Sprite.Scale);
         private const int GelColliderWidth = (int)(9 * Sprites.Sprite.Scale);
         private const int GelColliderHeight = (int)(12 * Sprites.Sprite.Scale);
-        private static readonly Point GelColliderOffset = new(0, (int)(2 * Sprites.Sprite.Scale));
+        private static readonly Point GelColliderOffset =
+            new((RoomLayout.TileSize - GelColliderWidth) / 2, (RoomLayout.TileSize - GelColliderHeight) / 2);
 
         // fromSplit is true for the two Gels a Zol splits into, which can't be hurt for a moment (see Zol)
         public Gel(Vector2 startPosition, bool fromSplit = false)
@@ -40,6 +45,6 @@ namespace Enemies.Hoppers
 
         protected override bool KilledByBoomerang => true;
 
-        protected override Vector2 DrawOffset => (FramesRested / FramesOnEachSide) % 2 == 1 ? Shake : Vector2.Zero;
+        protected override Vector2 DrawOffset => BlobInMiddle + ((FramesRested / FramesOnEachSide) % 2 == 1 ? Shake : Vector2.Zero);
     }
 }

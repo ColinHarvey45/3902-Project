@@ -18,7 +18,9 @@ namespace Enemies.Hoppers
         private const float ZolLongestRest = 1.5f; // seconds
         private const int ZolHealth = 2;
 
-        // The Gels land a quarter of a tile either side of where it was
+        // The Gels land side by side, a quarter of a tile either side of where it was. One that would land off the
+        // floor (out in a doorway, where it couldn't move) lands where the Zol was instead, and one that lands on a
+        // block is pushed off it before it is ever drawn, as anything is (see MovementCollisions)
         private static readonly Vector2 GelSpacing = new(RoomLayout.TileSize / 4f, 0);
 
         public Zol(Vector2 startPosition)
@@ -38,9 +40,14 @@ namespace Enemies.Hoppers
                 return;
             }
 
-            Pieces = [new Gel(Position - GelSpacing, fromSplit: true), new Gel(Position + GelSpacing, fromSplit: true)];
+            Pieces = [new Gel(GelLanding(-GelSpacing), fromSplit: true), new Gel(GelLanding(GelSpacing), fromSplit: true)];
             Health.Vanish();
             AudioManager.Instance.Play(Sound.EnemyHit);
+        }
+
+        private Vector2 GelLanding(Vector2 offset)
+        {
+            return Movement.Allows(Position + offset) ? Position + offset : Position;
         }
     }
 }

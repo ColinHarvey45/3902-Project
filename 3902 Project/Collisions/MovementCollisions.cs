@@ -18,6 +18,9 @@ namespace Collisions
         private const int SidestepLimit = RoomLayout.TileSize / 2;
         private const int SidestepSpeed = (int)GameSettings.LinkWalkSpeed;
 
+        // How many things in a row an enemy can be pushed out of in one go, e.g. a block and then the one beside it
+        private const int MostStepsOut = 3;
+
         // Link can't walk into a wall, a solid block (closed doors included) or an NPC: he is pushed straight back out
         public static void WallsBlocksAndNpcsStopLink(IPlayer link, Room room)
         {
@@ -119,21 +122,93 @@ namespace Collisions
             return null;
         }
 
-        // Enemies can't walk into walls or solid blocks either; each one decides what to do instead
+        // Enemies can't walk into walls or solid blocks either; each one decides what to do instead. What is stopped
+        // is the floor each one takes up, which is a whole tile for most of them, as in the NES, where they move from
+        // tile to tile: their hitboxes are smaller than their pictures, which would otherwise sink into blocks
         public static void WallsAndBlocksStopEnemies(Room room)
         {
+            List<Rectangle> obstacles = [.. Obstacles(room)];
+
             foreach (IEnemy enemy in room.Enemies)
             {
                 if (enemy.Collider == null)
                     continue;
 
-                foreach (Rectangle obstacle in Obstacles(room))
-                {
-                    Vector2 push = PushOut(enemy.Collider.GetCollider(), obstacle);
-                    if (push != Vector2.Zero)
-                        enemy.OnBlocked(push);
-                }
+                Vector2 push = WayOut(FloorTakenUp(enemy.Collider.GetCollider()), obstacles);
+                if (push != Vector2.Zero)
+                    enemy.OnBlocked(push);
             }
+        }
+
+        // An enemy's hitbox, grown about its middle to a whole tile if it is smaller than that
+        private static Rectangle FloorTakenUp(Rectangle hitbox)
+        {
+            int width = Math.Max(hitbox.Width, RoomLayout.TileSize);
+            int height = Math.Max(hitbox.Height, RoomLayout.TileSize);
+            return new Rectangle(hitbox.Center.X - width / 2, hitbox.Center.Y - height / 2, width, height);
+        }
+
+        // The shortest move that takes box clear of every obstacle: out across a side of one it overlaps, then, if
+        // that lands it in another, out of that one too, and so on (an enemy knocked into the corner where two
+        // blocks meet has to come out of both). A box on the floor is never moved off it, out into a doorway.
+        // Zero if box is clear already
+        private static Vector2 WayOut(Rectangle box, List<Rectangle> obstacles)
+        {
+            if (!obstacles.Exists(obstacle => obstacle.Intersects(box)))
+                return Vector2.Zero;
+
+            bool onFloor = RoomLayout.FloorBounds.Contains(box);
+            Point? best = null;
+            HashSet<Point> tried = [];
+            List<Point> moves = [Point.Zero];
+
+            for (int step = 0; step < MostStepsOut && moves.Count > 0; step++)
+            {
+                List<Point> stillInside = [];
+                foreach (Point move in moves)
+                {
+                    Rectangle moved = Moved(box, move);
+                    foreach (Rectangle obstacle in obstacles.Where(obstacle => obstacle.Intersects(moved)))
+                    {
+                        foreach (Point side in WaysOutOf(moved, obstacle))
+                        {
+                            Point total = move + side;
+                            Rectangle there = Moved(box, total);
+                            if (!tried.Add(total) || (onFloor && !RoomLayout.FloorBounds.Contains(there)))
+                                continue;
+
+                            if (obstacles.Exists(other => other.Intersects(there)))
+                                stillInside.Add(total);
+                            else if (best is not Point shortest || total.ToVector2().LengthSquared() < shortest.ToVector2().LengthSquared())
+                                best = total;
+                        }
+                    }
+                }
+
+                moves = stillInside;
+            }
+
+            // Boxed in on every side (which no room does): straight out of the first thing it is in, as before
+            return best?.ToVector2() ?? PushOut(box, obstacles.Find(obstacle => obstacle.Intersects(box)));
+        }
+
+        // How far to move box to take it out of obstacle across each of its four sides. Up and down come first, so
+        // that of two ways out as short as each other it goes up or down, as PushOut does
+        private static Point[] WaysOutOf(Rectangle box, Rectangle obstacle)
+        {
+            return
+            [
+                new Point(0, obstacle.Top - box.Bottom),
+                new Point(0, obstacle.Bottom - box.Top),
+                new Point(obstacle.Left - box.Right, 0),
+                new Point(obstacle.Right - box.Left, 0)
+            ];
+        }
+
+        private static Rectangle Moved(Rectangle box, Point move)
+        {
+            box.Offset(move);
+            return box;
         }
 
         // Arrows and fireballs end at walls and solid blocks, and boomerangs turn back
@@ -163,18 +238,23 @@ namespace Collisions
             }
         }
 
-        // How far to move a box so it no longer overlaps an obstacle: straight out across whichever side
-        // overlaps the least, as in Caden's original block collision. Zero if they don't overlap
+        // How far to move a box so it no longer overlaps an obstacle: straight out across whichever side of the
+        // obstacle is nearest, as in Caden's original block collision. All the way out, even for a box that is deep
+        // inside it. Zero if they don't overlap
         private static Vector2 PushOut(Rectangle box, Rectangle obstacle)
         {
-            Rectangle overlap = Rectangle.Intersect(box, obstacle);
-            if (overlap.IsEmpty)
+            if (!box.Intersects(obstacle))
                 return Vector2.Zero;
 
-            if (overlap.Width < overlap.Height)
-                return new Vector2(box.Center.X < obstacle.Center.X ? -overlap.Width : overlap.Width, 0);
+            int left = obstacle.Left - box.Right;
+            int right = obstacle.Right - box.Left;
+            int up = obstacle.Top - box.Bottom;
+            int down = obstacle.Bottom - box.Top;
 
-            return new Vector2(0, box.Center.Y < obstacle.Center.Y ? -overlap.Height : overlap.Height);
+            int across = -left < right ? left : right;
+            int upOrDown = -up < down ? up : down;
+
+            return Math.Abs(across) < Math.Abs(upOrDown) ? new Vector2(across, 0) : new Vector2(0, upOrDown);
         }
     }
 }

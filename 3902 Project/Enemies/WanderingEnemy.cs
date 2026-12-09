@@ -17,8 +17,16 @@ namespace Enemies
 
         // Most enemies are a tile big, with a hitbox 12 x 12 sheet pixels, 2 in from the sprite's edges
         protected const int DefaultColliderSize = (int)(12 * Sprites.Sprite.Scale);
-        private static readonly Point DefaultColliderOffset = new((int)(2 * Sprites.Sprite.Scale), (int)(2 * Sprites.Sprite.Scale));
+        protected static readonly Point DefaultColliderOffset = new((int)(2 * Sprites.Sprite.Scale), (int)(2 * Sprites.Sprite.Scale));
         private const float WalkSpeed = 1f; // pixels per frame
+
+        // Where it can go: the floor. RandomMovement keeps the top-left a tile short of the far edges of what it is
+        // given and never quite reaches them, so it gets this one pixel more on the right and at the bottom; then an
+        // enemy can stand right against the right and bottom walls, as against the others, and fit into a one-tile
+        // gap between them and a block
+        private const int ReachFarWalls = 1; // pixels
+        private static readonly Rectangle WhereItCanGo = new(RoomLayout.FloorBounds.X, RoomLayout.FloorBounds.Y,
+            RoomLayout.FloorBounds.Width + ReachFarWalls, RoomLayout.FloorBounds.Height + ReachFarWalls);
 
         // How long the boomerang stops an enemy for
         private const float StunTime = 2f; // seconds
@@ -59,7 +67,7 @@ namespace Enemies
             int colliderWidth, int colliderHeight, Point colliderOffset = default)
         {
             Position = startPosition;
-            Movement = new RandomMovement(directions, WalkSpeed, directionChangeTime, RoomLayout.FloorBounds);
+            Movement = new RandomMovement(directions, WalkSpeed, directionChangeTime, WhereItCanGo);
             this.Collider = new BoxCollider(
                 new Rectangle((int)startPosition.X, (int)startPosition.Y, colliderWidth, colliderHeight),
                 colliderOffset);
