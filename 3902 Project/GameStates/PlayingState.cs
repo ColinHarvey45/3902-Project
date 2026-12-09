@@ -33,9 +33,13 @@ namespace GameStates
             keyboard.RegisterCommand(Keys.F, new OpenItemSelectionCommand(game));
 
             // Cheat code (the Konami code): up up down down left right left right refills Link's hearts
+            // typed with the arrows keys or with WASD
+            ICommand refillHearts = new RefillHeartsCommand(game.Link);
             cheats.RegisterCode(
-                [Keys.Up, Keys.Up, Keys.Down, Keys.Down, Keys.Left, Keys.Right, Keys.Left, Keys.Right],
-                new RefillHeartsCommand(game.Link));
+                [Keys.Up, Keys.Up, Keys.Down, Keys.Down, Keys.Left, Keys.Right, Keys.Left, Keys.Right], 
+                refillHearts);
+            cheats.RegisterCode([Keys.W, Keys.W, Keys.S, Keys.S, Keys.A, Keys.D, Keys.A, Keys.D],
+                refillHearts);
         }
 
         public void Enter()
