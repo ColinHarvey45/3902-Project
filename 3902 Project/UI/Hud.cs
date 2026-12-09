@@ -21,8 +21,9 @@ namespace UI
         // The counters are an X and two digits; the stand-ins in the frame have room for no more
         private const int MaxCountShown = 99;
 
-        // Hearts fill two rows of 8, the bottom row first
-        private const int HeartsPerRow = 8;
+        // The frame has stand-ins for two rows of 8 hearts; Link's hearts go in one row along the bottom one
+        private const int StandInHeartRows = 2;
+        private const int StandInHeartsPerRow = 8;
 
         // Where things go on the frame
         private static readonly Point LevelLabelAt = new(16, 8);
@@ -33,7 +34,7 @@ namespace UI
         private static readonly Point BombCounterAt = new(96, 40);
         private static readonly Point BItemAt = new(128, 24);
         private static readonly Point AItemAt = new(152, 24);
-        private static readonly Point HeartsAt = new(176, 32);
+        private static readonly Point HeartsAt = new(176, 40);
 
         // The frame's stand-ins for the three counters, the two item pictures and the hearts, which are
         // blacked out before the real ones are drawn
@@ -44,7 +45,7 @@ namespace UI
             new(96, 40, 3 * GlyphSize, GlyphSize),
             new(128, 24, 8, 16),
             new(152, 24, 8, 16),
-            new(176, 32, HeartsPerRow * GlyphSize, 2 * GlyphSize)
+            new(176, 32, StandInHeartsPerRow * GlyphSize, StandInHeartRows * GlyphSize)
         ];
 
         // The map is 8 x 8 rooms; each takes 8 x 4 pixels, and the marker for the room Link is in is a small block inside it
@@ -130,19 +131,14 @@ namespace UI
                 digits[text[i] - '0'].Draw(spriteBatch, Screen(new Point(at.X + i * GlyphSize, at.Y)));
         }
 
-        // One heart for each Link can hold: red for the ones he has left, an outline for the ones he has lost.
-        // The first 8 fill the bottom row from the left; any past that go on the row above
+        // A slot for every heart Link could ever have, from the left: red for the ones he has, and pale for the rest,
+        // whether he has lost them or not found their heart containers yet
         private void DrawHearts(SpriteBatch spriteBatch)
         {
-            int hearts = Math.Min(link.MaxHealth, GameSettings.MostHearts);
-
-            for (int i = 0; i < hearts; i++)
+            for (int i = 0; i < GameSettings.MostHearts; i++)
             {
-                int row = i < HeartsPerRow ? 1 : 0;
-                Point at = new(HeartsAt.X + i % HeartsPerRow * GlyphSize, HeartsAt.Y + row * GlyphSize);
-
                 ISprite heart = i < link.Health ? fullHeart : emptyHeart;
-                heart.Draw(spriteBatch, Screen(at));
+                heart.Draw(spriteBatch, Screen(new Point(HeartsAt.X + i * GlyphSize, HeartsAt.Y)));
             }
         }
 
