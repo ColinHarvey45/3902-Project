@@ -60,20 +60,20 @@ namespace Rooms
 
             entrance = FindRoom(startRoom);
             this.rooms.MoveTo(entrance);
-            CurrentRoom.MarkVisited();
+            CurrentRoom.Enter();
         }
 
         // The mouse and the O and P keys go through every room in file order, test room included
         public void NextRoom()
         {
-            LeaveCurrentRoom();
+            CurrentRoom.Leave();
             rooms.Next();
             OnRoomChanged();
         }
 
         public void PreviousRoom()
         {
-            LeaveCurrentRoom();
+            CurrentRoom.Leave();
             rooms.Previous();
             OnRoomChanged();
         }
@@ -90,19 +90,9 @@ namespace Rooms
         // Makes room the one Link is in, once he has got there through a doorway or down the stairs
         public void EnterRoom(Room room)
         {
-            LeaveCurrentRoom();
+            CurrentRoom.Leave();
             rooms.MoveTo(room);
             OnRoomChanged();
-        }
-
-        // Whatever had hold of Link in the room he is leaving lets go, so it can't carry him off when he comes back
-        private void LeaveCurrentRoom()
-        {
-            foreach (IEnemy enemy in CurrentRoom.Enemies)
-            {
-                if (enemy is ILinkGrabber grabber)
-                    grabber.Release();
-            }
         }
 
         // Everything moves first, then whatever ended up touching is sorted out
@@ -151,11 +141,11 @@ namespace Rooms
             CurrentRoom.DrawArches(spriteBatch);
         }
 
-        // Nothing fired in the old room follows Link into the new one
+        // Nothing fired in the old room follows Link into the new one, where the enemies appear (see Room.Enter)
         private void OnRoomChanged()
         {
             projectiles.Clear();
-            CurrentRoom.MarkVisited();
+            CurrentRoom.Enter();
         }
 
         // A door unlocked (or a wall blown open) from one side is open from the other too: the room next door has

@@ -33,6 +33,9 @@ namespace Rooms
         // The bursts left where enemies have just died
         private readonly List<DeathPuff> deathPuffs = [];
 
+        // The puffs of smoke the room's enemies and NPCs appear from each time Link comes in (see Enter)
+        private readonly List<SpawnCloud> spawnClouds = [];
+
         // Items that appear once the room is cleared, like most of the keys in the NES (see IsCleared)
         private readonly List<IItem> rewards = [];
 
@@ -58,6 +61,9 @@ namespace Rooms
         // True once Link has been in the room, which is when it appears on the pause screen's map
         public bool Visited { get; private set; }
 
+        // True while the smoke the enemies and NPCs appear from hasn't cleared yet (see Enter)
+        private bool IsAppearing => spawnClouds.Count > 0;
+
         // The door (or plain wall) filling the gap in each wall, and the sides that have a doorway (a door,
         // locked or not, or an opening) rather than a plain wall
         private readonly Dictionary<Direction, IBlock> doors = [];
@@ -69,9 +75,11 @@ namespace Rooms
 
         public IReadOnlyList<IBlock> Blocks => blocks;
         public IReadOnlyList<IItem> Items => items;
-        public IReadOnlyList<INpc> Npcs => npcs;
-        public IReadOnlyList<IEnemy> Enemies => enemies;
         public IReadOnlyList<Warp> Warps => warps;
+
+        // While they are appearing, nothing can touch the enemies or NPCs, so there are none to collide with
+        public IReadOnlyList<INpc> Npcs => IsAppearing ? [] : npcs;
+        public IReadOnlyList<IEnemy> Enemies => IsAppearing ? [] : enemies;
 
         // The solid parts of the room's walls, which nothing can walk or fly into, and the strips just
         // outside the room. A room without the usual walls has only the strips; its blocks are its walls
@@ -82,9 +90,40 @@ namespace Rooms
             MapPosition = new Point(column, row);
         }
 
-        public void MarkVisited()
+        // Link has just come in: through a doorway, down the stairs, by a jump, or at the start. As in the NES, every
+        // enemy still alive in the room, and the Old Man, appears in a puff of smoke, and until it clears they wait
+        // unseen and nothing can touch them. Wallmasters hiding in the walls stay hidden
+        public void Enter()
         {
             Visited = true;
+            spawnClouds.Clear();
+
+            foreach (IEnemy enemy in enemies)
+            {
+                if (enemy is not IHidingEnemy { IsHidden: true } && enemy.Collider != null)
+                    AppearAt(enemy.Collider);
+            }
+
+            foreach (INpc npc in npcs)
+                AppearAt(npc.Collider);
+        }
+
+        private void AppearAt(ICollider collider)
+        {
+            spawnClouds.Add(new SpawnCloud(collider.GetCollider().Center.ToVector2()));
+        }
+
+        // Link is leaving: whatever had hold of him lets go, so it can't carry him off when he comes back, and
+        // anything still appearing starts again next time he comes in
+        public void Leave()
+        {
+            foreach (IEnemy enemy in enemies)
+            {
+                if (enemy is ILinkGrabber grabber)
+                    grabber.Release();
+            }
+
+            spawnClouds.Clear();
         }
 
         // Doors are blocks too: each one fills the gap in one of the walls. isDoorway is false for a plain wall
@@ -200,7 +239,7 @@ namespace Rooms
         // Lets everything that reacts to Link (like the Blade Traps) see where he is
         public void ShowLinkToWatchers(Rectangle link)
         {
-            foreach (IEnemy enemy in enemies)
+            foreach (IEnemy enemy in Enemies)
             {
                 if (enemy is ILinkWatcher watcher)
                     watcher.Watch(link);
@@ -215,13 +254,38 @@ namespace Rooms
 
         public void Update(GameTime gameTime)
         {
-            LetHidingEnemiesOut();
-
             foreach (IBlock block in blocks)
                 block.Update(gameTime);
 
             foreach (IItem item in items)
                 item.Update(gameTime);
+
+            // The enemies and NPCs wait where they are until the smoke they appear from has cleared
+            if (IsAppearing)
+                UpdateSpawnClouds(gameTime);
+            else
+                UpdateCharacters(gameTime);
+
+            UpdateDeathPuffs(gameTime);
+
+            if (rewards.Count > 0 && IsCleared && deathPuffs.Count == 0)
+                GiveRewards();
+
+            if (ShuttersShouldOpen)
+                OpenShutters();
+        }
+
+        private void UpdateSpawnClouds(GameTime gameTime)
+        {
+            foreach (SpawnCloud spawnCloud in spawnClouds)
+                spawnCloud.Update(gameTime);
+
+            spawnClouds.RemoveAll(spawnCloud => spawnCloud.IsFinished);
+        }
+
+        private void UpdateCharacters(GameTime gameTime)
+        {
+            LetHidingEnemiesOut();
 
             foreach (INpc npc in npcs)
                 npc.Update(gameTime);
@@ -234,14 +298,6 @@ namespace Rooms
                 if (enemy.Collider != null)
                     item.CenterOn(enemy.Collider.GetCollider().Center.ToVector2());
             }
-
-            UpdateDeathPuffs(gameTime);
-
-            if (rewards.Count > 0 && IsCleared && deathPuffs.Count == 0)
-                GiveRewards();
-
-            if (ShuttersShouldOpen)
-                OpenShutters();
         }
 
         // Once the last enemy's burst has gone, the room's rewards appear, with the NES's chime
@@ -312,8 +368,8 @@ namespace Rooms
                 AudioManager.Instance.Play(Sound.DoorUnlock);
         }
 
-        // Back to front: walls and floor, blocks and doors, items, NPCs, enemies and what they carry, then the bursts
-        // where enemies died
+        // Back to front: walls and floor, blocks and doors, items, NPCs, enemies and what they carry (or the smoke
+        // they are appearing from), then the bursts where enemies died
         public void Draw(SpriteBatch spriteBatch)
         {
             if (hasDungeonWalls)
@@ -328,14 +384,22 @@ namespace Rooms
             foreach (IItem item in items)
                 item.Draw(spriteBatch);
 
-            foreach (INpc npc in npcs)
-                npc.Draw(spriteBatch);
+            if (IsAppearing)
+            {
+                foreach (SpawnCloud spawnCloud in spawnClouds)
+                    spawnCloud.Draw(spriteBatch);
+            }
+            else
+            {
+                foreach (INpc npc in npcs)
+                    npc.Draw(spriteBatch);
 
-            foreach (IEnemy enemy in enemies)
-                enemy.Draw(spriteBatch);
+                foreach (IEnemy enemy in enemies)
+                    enemy.Draw(spriteBatch);
 
-            foreach (IItem item in carriedItems.Values)
-                item.Draw(spriteBatch);
+                foreach (IItem item in carriedItems.Values)
+                    item.Draw(spriteBatch);
+            }
 
             foreach (DeathPuff deathPuff in deathPuffs)
                 deathPuff.Draw(spriteBatch);
