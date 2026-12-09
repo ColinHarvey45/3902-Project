@@ -2,11 +2,12 @@
 # the middle of the room once they are all dead; it replaces Link's boomerang, and the Goriyas' boomerangs become
 # magic too, flying right across the screen.
 # Not in the NES: two rooms east of the entrance, past the Stalfos room, at room 5 across and 6 down on the map.
+# The left wall is cracked, like the Stalfos room's right wall: a bomb on either side opens both.
 # Line kinds and symbols are explained at the top of Rooms/RoomLoader.cs
 
 Map,5,6
 Door,Up,Wall
-Door,Left,OpenDoor
+Door,Left,BombableWall
 Door,Right,Wall
 Door,Down,Wall
 
