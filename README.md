@@ -132,15 +132,15 @@ Door kinds: `OpenDoor`, `KeyholeLockedDoor` (opened with a key), `DiamondLockedD
 
 ## Fighting, hearts and items
 
-- **Link** starts with 3 hearts, and can have up to 6: the HUD always shows 6, and the ones he doesn't have (lost, or not found yet) are pale. Each hit takes one away, and he flashes for about a second, during which nothing can hurt him again. At one heart the low-health beep plays.
+- **Link** starts with 3 hearts, and can have up to 6: the HUD always shows 6, and the ones he doesn't have are pale. Each heart he picks up fills one in. Each hit takes one away, and he flashes for about a second, during which nothing can hurt him again. At one heart the low-health beep plays.
 - **Enemies appear** in a puff of smoke each time Link comes into their room, as in the NES; the Old Man and his fires appear the same way. For that half second they can't hurt Link or be hurt.
 - **Damage:** the sword takes 1 from an enemy, an arrow 2, and a bomb 4 (from every enemy in the blast). The boomerang stuns most enemies for 2 seconds (not Aquamentus), but kills Gels and Keese. The health of each enemy is in the table above.
 - **An enemy that survives a hit** flashes and is knocked back a tile, unless a wall or block is in the way. **An enemy that dies** leaves a burst of light, and sometimes an item: a rupee (25% of the time), a heart (15%) or bombs (10%). An enemy carrying a key drops that instead; the key isn't shown on it. Whatever is dropped lands on clear floor, beside any block the enemy died over.
 
 | Item | What picking it up does |
 |---|---|
-| Heart | Gives back one heart |
-| Heart container | One more heart (6 at most), and fills them all |
+| Heart | One more heart, up to 6 |
+| Heart container | Fills all 6 hearts |
 | Rupee | One more rupee |
 | Bombs | Four more bombs |
 | Key | One more key |
@@ -186,6 +186,7 @@ Link walks over floor, sand, black tiles, stairs, ladders, open doors and bombed
 These are deliberate, or left for later:
 
 - **Bombs hurt Link**, which they don't in the NES. The instructor asked for this in the Sprint 3 feedback.
+- **Hearts Link picks up fill all 6 of his hearts**, from the 3 he starts with, and a heart container fills them all. In the NES a heart only gives back one he has lost, and a heart container adds one more.
 - **There is no overworld**, so the entrance's bottom door doesn't lead anywhere.
 - **Link can fire arrows and throw the boomerang from the start**, before he has found the bow or the boomerang, and arrows don't cost rupees. Picking up the bow, boomerang, clock or fairy does nothing.
 - **The compass marks the boss's room** on the HUD's map, instead of the triforce's room next door.

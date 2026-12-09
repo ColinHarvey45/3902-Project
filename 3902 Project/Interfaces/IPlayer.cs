@@ -22,12 +22,12 @@ namespace Interfaces
         public void OnGrabbed();
         public void OnReleased();
 
-        // His hearts: how many he has left, and the most he can have (he starts with 3 of 3).
-        // A heart restores one; a heart container adds one more and fills them all
+        // His hearts: how many he has, and the most he can have (he starts with 3 of 6).
+        // A heart fills one back in; a heart container fills them all
         public int Health { get; }
         public int MaxHealth { get; }
         public void Heal(int amount);
-        public void IncreaseMaxHealth();
+        public void HealFully();
 
         // The rupees, keys and bombs he is carrying
         public PlayerInventory Inventory { get; }

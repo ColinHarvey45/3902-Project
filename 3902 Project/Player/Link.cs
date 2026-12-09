@@ -45,9 +45,10 @@ namespace Player
         public ILinkHealthState HealthState { get; set; }
         public ICollider Collider { get; set; }
 
-        // He starts with 3 hearts, and each hit takes one away; heart containers add more, up to GameSettings.MostHearts
+        // He starts with 3 of the 6 hearts the HUD shows. Each hit takes one away, and each heart he picks up fills
+        // one back in, up to all 6
         public int Health { get; private set; } = StartingHealth;
-        public int MaxHealth { get; private set; } = StartingHealth;
+        public int MaxHealth => GameSettings.MostHearts;
 
         public PlayerInventory Inventory { get; } = new();
 
@@ -123,9 +124,8 @@ namespace Player
             Health = Math.Min(MaxHealth, Health + amount);
         }
 
-        public void IncreaseMaxHealth()
+        public void HealFully()
         {
-            MaxHealth = Math.Min(GameSettings.MostHearts, MaxHealth + 1);
             Health = MaxHealth;
         }
 
