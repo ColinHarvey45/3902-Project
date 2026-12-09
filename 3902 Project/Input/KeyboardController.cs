@@ -35,13 +35,13 @@ namespace Input
 
         public void IgnoreHeldInput()
         {
-            currentKeyboardState = Keyboard.GetState();
+            currentKeyboardState = InputSource.ReadKeyboard();
         }
 
         public void Update()
         {
             previousKeyboardState = currentKeyboardState;
-            currentKeyboardState = Keyboard.GetState();
+            currentKeyboardState = InputSource.ReadKeyboard();
 
             foreach (Keys key in currentKeyboardState.GetPressedKeys())
             {

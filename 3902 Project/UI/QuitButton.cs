@@ -1,3 +1,4 @@
+using Input;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -31,14 +32,14 @@ namespace UI
         // Reads the mouse without running anything, so a click that was already down when the menu opened doesn't count
         public void IgnoreHeldInput()
         {
-            currentMouseState = Mouse.GetState();
+            currentMouseState = InputSource.ReadMouse();
             previousMouseState = currentMouseState;
         }
 
         public void Update()
         {
             previousMouseState = currentMouseState;
-            currentMouseState = Mouse.GetState();
+            currentMouseState = InputSource.ReadMouse();
 
             bool clicked = currentMouseState.LeftButton == ButtonState.Pressed
                 && previousMouseState.LeftButton == ButtonState.Released;

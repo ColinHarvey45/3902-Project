@@ -1,3 +1,4 @@
+using CSE_3902_Project;
 using Microsoft.Xna.Framework;
 using System;
 
@@ -19,8 +20,6 @@ namespace Movement
             new(1, 0), new(-1, 0), new(0, -1), new(0, 1),
             new(Diagonal, Diagonal), new(Diagonal, -Diagonal), new(-Diagonal, -Diagonal), new(-Diagonal, Diagonal)
         ];
-
-        private static readonly Random RandomGenerator = new();
 
         private readonly Vector2[] directions;
         private readonly float changeTime;
@@ -51,7 +50,7 @@ namespace Movement
 
         public void TurnRandomly()
         {
-            Direction = directions[RandomGenerator.Next(directions.Length)];
+            Direction = directions[GameRandom.Next(directions.Length)];
         }
 
         // Takes one step from position, also turning to a new random direction every changeTime seconds
@@ -76,7 +75,7 @@ namespace Movement
             if (area.Contains(next)) return next;
 
             Vector2[] staysInside = Array.FindAll(directions, direction => area.Contains(position + direction * Speed));
-            Direction = staysInside.Length > 0 ? staysInside[RandomGenerator.Next(staysInside.Length)] : -Direction;
+            Direction = staysInside.Length > 0 ? staysInside[GameRandom.Next(staysInside.Length)] : -Direction;
 
             return position + Direction * Speed;
         }

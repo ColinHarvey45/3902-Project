@@ -1,0 +1,7 @@
+# Settings for the .NET code-quality analyzers (Roslyn); see CodeAnalysis.md
+root = true
+
+[*.cs]
+# The tests can see the game's internal classes (InternalsVisibleTo), which would otherwise stop CA1852 checking that
+# every class nothing inherits from is sealed
+dotnet_code_quality.CA1852.ignore_internalsvisibleto = true

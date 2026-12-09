@@ -28,12 +28,12 @@ namespace Input
 
         public void IgnoreHeldInput()
         {
-            previousState = Keyboard.GetState();
+            previousState = InputSource.ReadKeyboard();
         }
 
         public void Update()
         {
-            KeyboardState currentState = Keyboard.GetState();
+            KeyboardState currentState = InputSource.ReadKeyboard();
 
             foreach (Keys key in currentState.GetPressedKeys())
             {

@@ -42,8 +42,6 @@ namespace Enemies
         private Vector2 knockbackDirection;
         private float knockbackLeft;
 
-        protected static readonly Random RandomGenerator = new();
-
         public Vector2 Position { get; protected set; }
         protected RandomMovement Movement { get; }
         protected Vector2 CurrentDirection => Movement.Direction;

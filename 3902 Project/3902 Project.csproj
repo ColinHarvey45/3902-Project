@@ -29,6 +29,10 @@
     <None Update="Levels\**\*.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The tests (3902 Project.Tests) check the game's classes directly, which are internal -->
+    <InternalsVisibleTo Include="3902 Project.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
     <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*" />
   </ItemGroup>

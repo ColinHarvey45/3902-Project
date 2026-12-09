@@ -25,13 +25,13 @@ namespace Input
 
         public void IgnoreHeldInput()
         {
-            currentMouseState = Mouse.GetState();
+            currentMouseState = InputSource.ReadMouse();
         }
 
         public void Update()
         {
             previousMouseState = currentMouseState;
-            currentMouseState = Mouse.GetState();
+            currentMouseState = InputSource.ReadMouse();
 
             if (!window.Contains(currentMouseState.Position))
                 return;

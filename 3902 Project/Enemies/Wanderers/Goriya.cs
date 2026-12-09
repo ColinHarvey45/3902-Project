@@ -68,7 +68,7 @@ namespace Enemies.Wanderers
         {
             Sprite = CreateSprite();
 
-            if (RandomGenerator.Next(GameSettings.Percent) < ThrowChancePercent)
+            if (GameRandom.Next(GameSettings.Percent) < ThrowChancePercent)
                 ThrowBoomerang();
         }
 

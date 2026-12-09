@@ -30,6 +30,10 @@ namespace Audio
 
         public bool IsMuted { get; private set; }
 
+        // Told of every request for sound (its name and, if it has one, its argument), so the tests can hear what the
+        // game asked for without a sound card; the game itself leaves it empty
+        public Action<string, object> Listener { get; set; }
+
         private AudioManager()
         {
         }
@@ -50,6 +54,7 @@ namespace Audio
         // Plays the sound once, over anything else playing; does nothing if the sounds haven't been loaded
         public void Play(Sound sound)
         {
+            Listener?.Invoke(nameof(Play), sound);
             if (soundEffects.TryGetValue(sound, out SoundEffect soundEffect))
                 soundEffect.Play();
         }
@@ -57,6 +62,7 @@ namespace Audio
         // Starts the music from the beginning if it isn't playing, so the reset key doesn't restart it
         public void PlayMusic()
         {
+            Listener?.Invoke(nameof(PlayMusic), null);
             if (music != null && music.State != SoundState.Playing)
                 music.Play();
         }
@@ -64,6 +70,7 @@ namespace Audio
         // For the game over and win screens, which have their own sounds
         public void StopMusic()
         {
+            Listener?.Invoke(nameof(StopMusic), null);
             music?.Stop();
         }
 
@@ -71,6 +78,7 @@ namespace Audio
         // few seconds only, however long Link stays low; it sounds again the next time the alarm comes on
         public void SetLowHealthAlarm(bool on, GameTime gameTime)
         {
+            Listener?.Invoke(nameof(SetLowHealthAlarm), on);
             float pitch = on ? LowHealthMusicPitch : 0f;
             if (music != null && music.Pitch != pitch)
                 music.Pitch = pitch;
@@ -106,6 +114,7 @@ namespace Audio
 
         public void ToggleMute()
         {
+            Listener?.Invoke(nameof(ToggleMute), null);
             IsMuted = !IsMuted;
 
             if (music != null)

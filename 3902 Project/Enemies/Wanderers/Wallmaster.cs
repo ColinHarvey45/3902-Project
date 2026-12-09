@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CSE_3902_Project;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -80,7 +81,7 @@ namespace Enemies.Wanderers
             float highest = (alongX ? floor.Right : floor.Bottom) - RoomLayout.TileSize;
             float linkAt = (alongX ? link.Center.X : link.Center.Y) - RoomLayout.TileSize / 2f;
 
-            int way = RandomGenerator.Next(2) == 0 ? 1 : -1;
+            int way = GameRandom.Next(2) == 0 ? 1 : -1;
             float ahead = linkAt + way * TilesAhead * RoomLayout.TileSize;
             if (ahead < lowest || ahead > highest)
                 way = -way;
@@ -194,7 +195,7 @@ namespace Enemies.Wanderers
         {
             inWall = true;
             Collider = null;
-            waitLeft = ShortestWait + (float)RandomGenerator.NextDouble() * (LongestWait - ShortestWait);
+            waitLeft = ShortestWait + (float)GameRandom.NextDouble() * (LongestWait - ShortestWait);
         }
 
         // The wall Link is walking along, if he is close enough to one
