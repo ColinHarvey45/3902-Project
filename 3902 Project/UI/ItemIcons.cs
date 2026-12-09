@@ -11,7 +11,7 @@ namespace UI
     internal sealed class ItemIcons
     {
         private readonly Dictionary<SecondaryItem, ISprite> icons = [];
-        private readonly ISprite magicBoomerang = ItemSpriteFactory.Instance.CreateMagicBoomerangInventorySprite();
+        private readonly ISprite magicBoomerang = ItemSpriteFactory.Instance.CreateMagicBoomerangSprite();
 
         public ItemIcons()
         {

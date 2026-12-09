@@ -17,7 +17,7 @@ namespace Sprites
         private static readonly Rectangle ArrowUpFrame = new(3, 175, 5, 16);
         private static readonly Rectangle ArrowRightFrame = new(10, 180, 16, 5);
         private static readonly Rectangle[] LinkBoomerangFrames = [new(64, 179, 9, 8), new(73, 179, 9, 8), new(82, 179, 9, 8)];
-        // The magic boomerang spins through three frames, like the boomerang's, a little further along the sheet
+        // The magic boomerang's three frames, like the boomerang's, a little further along the sheet
         private static readonly Rectangle[] MagicBoomerangFrames = [new(91, 179, 9, 8), new(100, 179, 9, 8), new(109, 179, 9, 8)];
 
         // The wave, 16 x 16: blue arcs flying up (turned over for down) and flying right (turned over for left)
@@ -70,13 +70,13 @@ namespace Sprites
 
         public ISprite CreateLinkBoomerangSprite()
         {
-            return new Sprite(linkTexture, Centred(LinkBoomerangFrames), BoomerangFrameTime, loops: true);
+            return new Sprite(linkTexture, FullTurn(LinkBoomerangFrames), BoomerangFrameTime, loops: true);
         }
 
         // Blue, and used for Goriya's too once Link has found it
         public ISprite CreateMagicBoomerangSprite()
         {
-            return new Sprite(linkTexture, Centred(MagicBoomerangFrames), BoomerangFrameTime, loops: true);
+            return new Sprite(linkTexture, FullTurn(MagicBoomerangFrames), BoomerangFrameTime, loops: true);
         }
 
         public ISprite CreateWaveSprite(Direction direction)
@@ -108,12 +108,26 @@ namespace Sprites
 
         public ISprite CreateGoriyaBoomerangSprite()
         {
-            return new Sprite(enemyTexture, Centred(GoriyaBoomerangFrames), BoomerangFrameTime, loops: true);
+            return new Sprite(enemyTexture, FullTurn(GoriyaBoomerangFrames), BoomerangFrameTime, loops: true);
         }
 
         public ISprite CreateFireballSprite()
         {
             return new Sprite(bossTexture, SpriteFrame.FromSources(FireballFrames), FireballFrameTime, loops: true);
+        }
+
+        // The sheet has a boomerang turning through half a circle in three frames; for a full turn they are followed by
+        // the same three turned upside down and round (the other half of the circle), all centred on the position
+        private static SpriteFrame[] FullTurn(Rectangle[] halfTurn)
+        {
+            SpriteFrame[] frames = new SpriteFrame[halfTurn.Length * 2];
+            for (int i = 0; i < halfTurn.Length; i++)
+            {
+                frames[i] = Centred(halfTurn[i]);
+                frames[i + halfTurn.Length] = Centred(halfTurn[i], SpriteEffects.FlipHorizontally | SpriteEffects.FlipVertically);
+            }
+
+            return frames;
         }
 
         // Shifted up and left by half its size, so it is drawn centred on the position it is given
