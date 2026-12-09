@@ -8,9 +8,10 @@ using Rooms;
 namespace GameStates
 {
     // The screen scrolling from the room Link has walked out of to the one beyond that doorway, as in the NES: both
-    // rooms slide along together, and Link with them, until he is just inside the new room's doorway.
-    // Nothing else moves, and no keys work, until the scroll is over. A shutter he comes in by is open as he goes
-    // through it, and shuts behind him if the room's enemies are still there (see Room)
+    // rooms slide along together, empty, and Link with them, until he is just inside the new room's doorway.
+    // Nothing else moves, and no keys work, until the scroll is over; then the new room's enemies appear (see
+    // Room.Enter). A shutter he comes in by is open as he goes through it, and shuts behind him if the room's
+    // enemies are still there
     internal sealed class RoomTransitionState : IGameState
     {
         private const float ScrollSeconds = 1f;
@@ -81,8 +82,8 @@ namespace GameStates
             // and begun again after
             spriteBatch.End();
             spriteBatch.GraphicsDevice.ScissorRectangle = RoomLayout.Bounds;
-            DrawClipped(spriteBatch, fromOffset, from.Draw);
-            DrawClipped(spriteBatch, toOffset, to.Draw);
+            DrawClipped(spriteBatch, fromOffset, from.DrawEmpty);
+            DrawClipped(spriteBatch, toOffset, to.DrawEmpty);
             DrawClipped(spriteBatch, Vector2.Zero, game.Link.Draw);
             DrawClipped(spriteBatch, fromOffset, from.DrawArches);
             DrawClipped(spriteBatch, toOffset, to.DrawArches);

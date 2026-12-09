@@ -387,24 +387,11 @@ namespace Rooms
                 AudioManager.Instance.Play(Sound.DoorUnlock);
         }
 
-        // Back to front: walls and floor, blocks and doors, items, NPCs, enemies and what they carry (or the smoke
-        // they are appearing from), then the bursts where enemies died
+        // Back to front: the room as it is while it scrolls in, then the fires, NPCs, enemies and what they carry (or
+        // the smoke they are appearing from), then the bursts where enemies died
         public void Draw(SpriteBatch spriteBatch)
         {
-            if (hasDungeonWalls)
-            {
-                walls.Draw(spriteBatch, RoomLayout.Origin);
-                floor.Draw(spriteBatch, RoomLayout.FloorOrigin);
-            }
-
-            foreach (IBlock block in blocks)
-            {
-                if (!IsStillAppearing(block))
-                    block.Draw(spriteBatch);
-            }
-
-            foreach (IItem item in items)
-                item.Draw(spriteBatch);
+            DrawEmpty(spriteBatch);
 
             if (IsAppearing)
             {
@@ -413,6 +400,12 @@ namespace Rooms
             }
             else
             {
+                foreach (IBlock block in blocks)
+                {
+                    if (block is IAppearsOnEntry)
+                        block.Draw(spriteBatch);
+                }
+
                 foreach (INpc npc in npcs)
                     npc.Draw(spriteBatch);
 
@@ -425,6 +418,26 @@ namespace Rooms
 
             foreach (DeathPuff deathPuff in deathPuffs)
                 deathPuff.Draw(spriteBatch);
+        }
+
+        // As in the NES, a room slides by empty while the screen scrolls (see RoomTransitionState): walls and floor,
+        // blocks, doors and items, but none of the enemies, the Old Man or his fires, which appear once Link is in
+        public void DrawEmpty(SpriteBatch spriteBatch)
+        {
+            if (hasDungeonWalls)
+            {
+                walls.Draw(spriteBatch, RoomLayout.Origin);
+                floor.Draw(spriteBatch, RoomLayout.FloorOrigin);
+            }
+
+            foreach (IBlock block in blocks)
+            {
+                if (block is not IAppearsOnEntry)
+                    block.Draw(spriteBatch);
+            }
+
+            foreach (IItem item in items)
+                item.Draw(spriteBatch);
         }
 
         // The arches over the doorways, drawn after Link and his weapons so they go under them (see IDoor)
