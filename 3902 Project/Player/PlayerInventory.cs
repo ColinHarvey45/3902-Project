@@ -8,7 +8,8 @@ namespace Player
         // The HUD has room for two digits
         public const int MaxCount = 99;
 
-        private const int StartingBombs = 8;
+        // As in the NES, he starts with no bombs, and finds them dropped by enemies
+        private const int StartingBombs = 0;
 
         public int Rupees { get; private set; }
         public int Keys { get; private set; }
