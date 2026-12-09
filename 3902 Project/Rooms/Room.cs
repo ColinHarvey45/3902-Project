@@ -39,8 +39,8 @@ namespace Rooms
         // Items that appear once the room is cleared, like most of the keys in the NES (see IsCleared)
         private readonly List<IItem> rewards = [];
 
-        // Items enemies are carrying, like the Stalfos with a key in the NES: drawn on the enemy, and dropped where
-        // it dies
+        // Items enemies are carrying, like the Stalfos with a key in the NES: not drawn, so the enemy looks like any
+        // other, but kept on it and dropped where it dies
         private readonly Dictionary<IEnemy, IItem> carriedItems = [];
 
         // As in the NES, only one enemy hiding in the walls (a Wallmaster) is out at a time
@@ -387,8 +387,8 @@ namespace Rooms
                 AudioManager.Instance.Play(Sound.DoorUnlock);
         }
 
-        // Back to front: the room as it is while it scrolls in, then the fires, NPCs, enemies and what they carry (or
-        // the smoke they are appearing from), then the bursts where enemies died
+        // Back to front: the room as it is while it scrolls in, then the fires, NPCs and enemies (or the smoke they
+        // are appearing from), then the bursts where enemies died
         public void Draw(SpriteBatch spriteBatch)
         {
             DrawEmpty(spriteBatch);
@@ -411,9 +411,6 @@ namespace Rooms
 
                 foreach (IEnemy enemy in enemies)
                     enemy.Draw(spriteBatch);
-
-                foreach (IItem item in carriedItems.Values)
-                    item.Draw(spriteBatch);
             }
 
             foreach (DeathPuff deathPuff in deathPuffs)
