@@ -19,7 +19,6 @@ namespace Player
         private const float KnockbackDistance = 4f; // pixels he is pushed back when hurt
         private const float TileSize = 16 * Sprite.Scale;
         private const int StartingHealth = 3;
-        private const int MostHearts = 16; // all the HUD has room to show
         private static readonly Vector2 BombTileOffset = new(16, 4); // centres the 8x14 bomb inside its tile
 
         private readonly ProjectileManager projectiles;
@@ -46,7 +45,7 @@ namespace Player
         public ILinkHealthState HealthState { get; set; }
         public ICollider Collider { get; set; }
 
-        // He starts with 3 hearts, and each hit takes one away
+        // He starts with 3 hearts, and each hit takes one away; heart containers add more, up to GameSettings.MostHearts
         public int Health { get; private set; } = StartingHealth;
         public int MaxHealth { get; private set; } = StartingHealth;
 
@@ -126,7 +125,7 @@ namespace Player
 
         public void IncreaseMaxHealth()
         {
-            MaxHealth = Math.Min(MostHearts, MaxHealth + 1);
+            MaxHealth = Math.Min(GameSettings.MostHearts, MaxHealth + 1);
             Health = MaxHealth;
         }
 

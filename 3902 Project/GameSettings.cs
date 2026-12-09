@@ -9,6 +9,9 @@ namespace CSE_3902_Project
         // How much health a hit from Link's sword takes off an enemy; his sword's wave does the same
         public const int SwordDamage = 1;
 
+        // The most hearts Link can have, which is also how many heart slots the HUD shows
+        public const int MostHearts = 6;
+
         // Random chances are given as a percentage, out of this many
         public const int Percent = 100;
     }

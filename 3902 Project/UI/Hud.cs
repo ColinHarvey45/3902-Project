@@ -1,3 +1,4 @@
+using CSE_3902_Project;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -22,7 +23,6 @@ namespace UI
 
         // Hearts fill two rows of 8, the bottom row first
         private const int HeartsPerRow = 8;
-        private const int MaxHearts = 2 * HeartsPerRow;
 
         // Where things go on the frame
         private static readonly Point LevelLabelAt = new(16, 8);
@@ -134,7 +134,7 @@ namespace UI
         // The first 8 fill the bottom row from the left; any past that go on the row above
         private void DrawHearts(SpriteBatch spriteBatch)
         {
-            int hearts = Math.Min(link.MaxHealth, MaxHearts);
+            int hearts = Math.Min(link.MaxHealth, GameSettings.MostHearts);
 
             for (int i = 0; i < hearts; i++)
             {
