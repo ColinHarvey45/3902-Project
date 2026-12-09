@@ -10,7 +10,7 @@ The first dungeon (Level 1, "the Eagle") can be played from start to finish, as 
 
 ## Building and running
 
-Open `3902 Project.slnx` in Visual Studio and run it, or run `dotnet run --project "3902 Project"` from this folder. The game opens in a 1024 x 928 window: the HUD (224 pixels high) above one dungeon room (1024 x 704). Link starts just inside the entrance, with 3 hearts and 8 bombs.
+Open `3902 Project.slnx` in Visual Studio and run it, or run `dotnet run --project "3902 Project"` from this folder. The game opens in a 1024 x 928 window: the HUD (224 pixels high) above one dungeon room (1024 x 704). Link starts just inside the entrance, with 3 hearts (of the 6 the HUD has room for) and no rupees, keys or bombs.
 
 The room files in `3902 Project/Levels/Dungeon1/` are copied next to the game when it is built. If a room file has a mistake, the game stops with a message naming the file, the line and what is wrong.
 
@@ -56,7 +56,7 @@ The test room comes first, then the dungeon's rooms, roughly in the order you wo
 | 0 | `Room00_Test.csv` | **Test room:** one of every block, door, item, enemy and NPC in the dungeon (see below) |
 | 1 | `Room01_Entrance.csv` | The entrance: 12 statues and some sand, and a locked door at the top |
 | 2 | `Room02_KeeseWest.csv` | West of the entrance: 3 Keese. A key appears once they are dead |
-| 3 | `Room03_StalfosEast.csv` | East of the entrance: 5 Stalfos, one of them carrying a key |
+| 3 | `Room03_StalfosEast.csv` | East of the entrance: 5 Stalfos, one of them carrying a key, which it drops when it dies. The right wall is cracked, with room 19 behind it |
 | 4 | `Room04_StalfosNorth.csv` | North of the entrance: 3 Stalfos |
 | 5 | `Room05_StalfosKey.csv` | 5 Stalfos. A key appears once they are dead. The top wall is cracked |
 | 6 | `Room06_KeeseNorthWest.csv` | 6 Keese. Coming in from room 5, the shutter shuts behind Link until they are dead |
@@ -72,6 +72,7 @@ The test room comes first, then the dungeon's rooms, roughly in the order you wo
 | 16 | `Room16_BowPassage.csv` | The underground passage below the stairs, seen from the side: the bow and 4 Keese |
 | 17 | `Room17_Aquamentus.csv` | Aquamentus, the boss. When he dies the heart container appears and the shutter to the triforce opens |
 | 18 | `Room18_Triforce.csv` | The triforce piece |
+| 19 | `Room19_BlueGoriyas.csv` | Not in the NES: 4 blue Goriyas, through room 3's cracked wall. The magic boomerang appears once they are dead |
 
 ### The way through
 
@@ -86,15 +87,15 @@ There are just enough keys, as in the NES. From the entrance, get the keys in ro
 
 | Character | Sword hits to kill | What it does |
 |---|---|---|
-| Stalfos | 2 | Walks in a random direction, turning every couple of seconds |
+| Stalfos | 1 | Walks in a random direction, turning every couple of seconds |
 | Zol | 2 | Creeps along in slow hops with pauses in between. The sword splits it into two Gels |
-| Gel | 1 | Darts about in quick hops with short pauses |
+| Gel | 1 | Darts a whole tile at a time, fast, with only a moment's rest in between, shaking on the spot while it waits |
 | Keese | 1 | Takes off, flutters in all eight directions while speeding up and slowing down, then lands for a moment |
 | Goriya | 3 | Walks like a Stalfos, facing the way it walks; sometimes stops to throw a boomerang and waits for it to come back |
 | Wallmaster | 3 | Hides in the walls. When Link walks along a wall, one comes out a little ahead of him, creeps along the wall past him and goes back in; only one is out at a time. If it catches Link, it drags him towards the wall, and he is taken back to the entrance |
 | Blade Trap | can't be hurt | Waits, shoots out when Link lines up with it across or down the room, then slides slowly back |
 | Aquamentus | 6 | The boss: paces back and forth, roars, and every few seconds opens its mouth to breathe three fireballs |
-| Old Man | - | Stands still while his message ("EASTMOST PENNINSULA IS THE SECRET.") types out letter by letter. Attacking him makes the fires beside him shoot fireballs at Link |
+| Old Man | - | Appears with his two fires in puffs of smoke, then stands still while his message ("EASTMOST PENNINSULA IS THE SECRET.") types out letter by letter, again on every visit. Attacking him makes the fires beside him shoot fireballs at Link |
 
 ### Room files
 
@@ -123,7 +124,7 @@ Door kinds: `OpenDoor`, `KeyholeLockedDoor` (opened with a key), `DiamondLockedD
 | State | When | What happens |
 |---|---|---|
 | Playing | Most of the time | The game runs |
-| Room transition | Link walks out through a doorway | Both rooms slide across the screen for a second, and Link comes in just inside the door on the other side |
+| Room transition | Link walks out through a doorway | Both rooms slide across the screen for a second, empty of enemies, and Link comes in just inside the door on the other side; then the new room's enemies appear |
 | Paused | Space | Everything stops, with "PAUSED" over the room, until Space is pressed again |
 | Item selection | F | The inventory screen (see Controls) |
 | Game over | Link runs out of hearts | The room turns red, then "GAME OVER"; Enter starts the level again |
@@ -131,18 +132,20 @@ Door kinds: `OpenDoor`, `KeyholeLockedDoor` (opened with a key), `DiamondLockedD
 
 ## Fighting, hearts and items
 
-- **Link** starts with 3 hearts. Each hit takes one away, and he flashes for about a second, during which nothing can hurt him again. At one heart the low-health beep plays.
+- **Link** starts with 3 hearts, and can have up to 6: the HUD always shows 6, and the ones he doesn't have (lost, or not found yet) are pale. Each hit takes one away, and he flashes for about a second, during which nothing can hurt him again. At one heart the low-health beep plays.
+- **Enemies appear** in a puff of smoke each time Link comes into their room, as in the NES; the Old Man and his fires appear the same way. For that half second they can't hurt Link or be hurt.
 - **Damage:** the sword takes 1 from an enemy, an arrow 2, and a bomb 4 (from every enemy in the blast). The boomerang stuns most enemies for 2 seconds (not Aquamentus), but kills Gels and Keese. The health of each enemy is in the table above.
-- **An enemy that survives a hit** flashes and is knocked back a tile, unless a wall or block is in the way. **An enemy that dies** leaves a puff of smoke, and sometimes an item: a rupee (25% of the time), a heart (15%) or bombs (10%).
+- **An enemy that survives a hit** flashes and is knocked back a tile, unless a wall or block is in the way. **An enemy that dies** leaves a burst of light, and sometimes an item: a rupee (25% of the time), a heart (15%) or bombs (10%). An enemy carrying a key drops that instead; the key isn't shown on it. Whatever is dropped lands on clear floor, beside any block the enemy died over.
 
 | Item | What picking it up does |
 |---|---|
 | Heart | Gives back one heart |
-| Heart container | One more heart, and fills them all |
+| Heart container | One more heart (6 at most), and fills them all |
 | Rupee | One more rupee |
 | Bombs | Four more bombs |
 | Key | One more key |
-| Map, compass | Shown on the inventory screen |
+| Map | The dungeon's rooms appear on the HUD's map (until then it only shows where Link is), and the map is shown on the inventory screen |
+| Compass | The boss's room blinks red on the HUD's map, and the compass is shown on the inventory screen |
 | Triforce piece | Wins the game |
 | Bow, boomerang, clock, fairy | Nothing yet (see Differences) |
 
@@ -167,12 +170,12 @@ Every sound is a recording from the NES game (see Credits): the sword, arrows an
 | Link and a wall, a solid block or a closed door | Link is stopped. Solid: square blocks, statues, water (blue gap), white bricks, fire, and plain walls, cracked walls, locked doors and shut shutters |
 | Link and a locked door, with a key | The door opens, on both sides, and the key is used up |
 | A bomb's explosion and a cracked wall | A hole opens in it, on both sides |
-| Link pushing a pushable block | After half a second it slides one tile, once. It only moves once the room's enemies are dead, and some only one way |
+| Link pushing a pushable block | After half a second it slides slowly one tile, once, taking about a second, and Link walks along behind it while he keeps pushing. It only moves once the room's enemies are dead, and some only one way |
 | Link and an open doorway | Link walks through, and the screen scrolls to the next room |
 | Link and the stairs | Link goes down to the underground passage |
 | Link and the Old Man | Link is stopped |
 | Link and an item | Link picks it up, and it disappears from the room |
-| An enemy and a wall or solid block | Most enemies step back and walk another way. Keese fly over blocks; a Blade Trap stops and slides back home; Aquamentus turns around |
+| An enemy and a wall or solid block | Most enemies step back and walk another way. Each takes up a whole tile, as in the NES, so its picture never overlaps a block. Keese fly over blocks; a Blade Trap stops and slides back home; Aquamentus turns around |
 | An arrow or a fireball and a wall or solid block | It disappears |
 | A boomerang and a wall or solid block | It turns back early |
 
@@ -185,7 +188,8 @@ These are deliberate, or left for later:
 - **Bombs hurt Link**, which they don't in the NES. The instructor asked for this in the Sprint 3 feedback.
 - **There is no overworld**, so the entrance's bottom door doesn't lead anywhere.
 - **Link can fire arrows and throw the boomerang from the start**, before he has found the bow or the boomerang, and arrows don't cost rupees. Picking up the bow, boomerang, clock or fairy does nothing.
-- **The little map in the HUD shows every room from the start**, instead of only once Link has the map, and the compass doesn't show where the triforce is.
+- **The compass marks the boss's room** on the HUD's map, instead of the triforce's room next door.
+- **An enemy carrying a key doesn't show it**; the key only appears when the enemy dies.
 - **Aquamentus always breathes his fireballs to the left**, in a spread of three, instead of aiming them at Link.
 - **Stalfos and Goriyas walk freely** instead of tile by tile.
 - **Knockback pushes Link a few pixels the opposite way to how he is facing**, rather than away from whatever hit him.
@@ -194,7 +198,7 @@ These are deliberate, or left for later:
 
 ## Known bugs
 
-- **Link keeps his position when you change rooms with the mouse or O / P.** He can land on an enemy (and is hurt) or inside a block (and is pushed out of it). Walking through doors doesn't have this problem.
+- **Link keeps his position when you change rooms with the mouse or O / P.** He can land on an enemy (and is hurt once its puff of smoke clears) or inside a block (and is pushed out of it). Walking through doors doesn't have this problem.
 - **Link is drawn on top of every enemy**, so an enemy that walks under him is hidden until it walks out again, and a Wallmaster holding him is drawn under him. Arrows, boomerangs, bombs and fireballs are drawn on top of Link.
 - **In the underground passage, Link's feet are drawn slightly into the bricks.**
 
@@ -208,7 +212,7 @@ These are deliberate, or left for later:
 | `Collisions/` | `CollisionManager`, and `MovementCollisions`, `CombatCollisions` and `PickupCollisions`, which it calls |
 | `Colliders/` | `BoxCollider`, the hitbox that follows each object |
 | `Player/` | Link, his inventory, and his states in `Player/States/` (standing, walking, attacking, held by a Wallmaster, plus healthy and damaged) |
-| `Enemies/` | Every enemy, in `Wanderers/`, `Hoppers/`, `Bosses/` and `Traps/`; their shared base class `WanderingEnemy`, their health (`EnemyHealth`) and death puff; and their states in `Enemies/States/` |
+| `Enemies/` | Every enemy, in `Wanderers/`, `Hoppers/`, `Bosses/` and `Traps/`; their shared base class `WanderingEnemy`, their health (`EnemyHealth`), death puff, and the puff of smoke they appear from (`SpawnCloud`); and their states in `Enemies/States/` |
 | `Npcs/` | Characters that don't fight (the Old Man) |
 | `Items/` | Items Link can pick up, and `ItemDrops`, which picks what a dead enemy leaves |
 | `Environment/` | Blocks, tiles, doors and walls |
@@ -229,7 +233,7 @@ These are deliberate, or left for later:
 - **Factory:** every sprite-sheet rectangle lives in a sprite factory in `Sprites/`. Link, the enemies and the Old Man's fires create what they fire through `ProjectileFactory`, so they only depend on `IProjectile`.
 - **Data-driven rooms:** `RoomLoader` turns each kind of object named in a room file into an object through a table of constructors, so adding a new kind of enemy or block to the files means adding one line to a table, not a new `switch` case.
 - **Collisions are detected in one place and handled by the objects:** the collision classes only find what is touching and tell the objects involved (`TakeDamage`, `OnBlocked`, `Hit`, `Grab`, `Push`); each object decides what that means for it.
-- **Interfaces for what objects can do:** the collisions and rooms ask what an object can do rather than what it is, e.g. `ILockedDoor`, `IShutterDoor`, `IBombableWall`, `IPushableBlock`, `ILinkGrabber` and `IHidingEnemy`.
+- **Interfaces for what objects can do:** the collisions and rooms ask what an object can do rather than what it is, e.g. `ILockedDoor`, `IShutterDoor`, `IBombableWall`, `IPushableBlock`, `ILinkGrabber`, `IHidingEnemy`, `IAppearsOnEntry` (the Old Man and his fires) and `IBoss` (which room the compass marks).
 
 ## Sprint 5 ideas
 
@@ -251,4 +255,4 @@ What we looked into for the next sprint:
 
 ## Credits
 
-Sprite sheets ripped by Mister Mike, as credited on the sheets themselves. The rooms' layouts, doors, enemies, items and keys were read off the *Level 1 Eagle (Quest 1)* map by Rick N. Bruns at [NESMaps](https://nesmaps.com/maps/Zelda/ZeldaLevel1Q1.html). The sound effects are recordings from the NES game supplied by HelpTheWretched at [ZeldaSounds.com](https://noproblo.dayjo.org/zeldasounds/loz/) (see `3902 Project/Content/Sounds/CREDITS.txt`). The background music was added by Sean Kong. *The Legend of Zelda* is © Nintendo.
+Sprite sheets ripped by Mister Mike, as credited on the sheets themselves, except the puff of smoke enemies appear from (`TLOZSpawnCloud.png`), which we drew in the style of the NES. The rooms' layouts, doors, enemies, items and keys were read off the *Level 1 Eagle (Quest 1)* map by Rick N. Bruns at [NESMaps](https://nesmaps.com/maps/Zelda/ZeldaLevel1Q1.html). The sound effects are recordings from the NES game supplied by HelpTheWretched at [ZeldaSounds.com](https://noproblo.dayjo.org/zeldasounds/loz/) (see `3902 Project/Content/Sounds/CREDITS.txt`). The background music was added by Sean Kong. *The Legend of Zelda* is © Nintendo.
