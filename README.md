@@ -4,9 +4,27 @@ A remake of the first dungeon of *The Legend of Zelda* (NES), built in C# with M
 
 GitHub: https://github.com/ColinHarvey45/3902-Project.git
 
-## What Sprint 4 does
+## What the game does
 
 The first dungeon (Level 1, "the Eagle") can be played from start to finish, as in the NES. The game starts in the entrance. Walking out through a doorway scrolls the screen to the room next to it, keys open locked doors, bombs blow holes in cracked walls, shutters close behind Link until the room is cleared, and the stairs lead down to the passage with the bow. Link has hearts, and the HUD shows them along with his rupees, keys, bombs, items and the dungeon map. Enemies take several hits, are knocked back, and sometimes leave a rupee, a heart or bombs; clearing some rooms makes a key or an item appear. Running out of hearts is game over, and Enter starts the level again; picking up the triforce wins. Every action has its NES sound effect, over background music. The game can be paused (Space), and the inventory opened (F), at any time. The test room, with one of every object, is still one mouse click (or O) away from the entrance.
+
+## What's new in Sprint 5
+
+Sprint 5 extends the game, with topics from the sprint's list:
+
+- **New powers and states for Link** (Sean Kong): holding the sword key after a swing charges the sword, and letting go once Link flashes is a **spin attack** that hits every enemy around him and sends a **sword wave** flying the way he faces. Arrows can only be fired every half second.
+- **More dungeon, with new kinds of object** (Colin Harvey): a new challenge room (room 19) behind a cracked wall in room 3, where four **blue Goriyas**, tougher than the red ones, guard the **magic boomerang**. It flies right across the room and takes half the health of a Goriya or Stalfos, and once Link has it the Goriyas throw magic boomerangs too.
+- **Input processing, cheat codes** (Caden Casselman): the Konami code fills Link's hearts.
+- **Mouse input** (Sean Kong): a QUIT button on the pause and inventory screens, clicked with the mouse.
+- **Closer to the NES** (Frank An), after playing the original side by side with ours:
+  - enemies, the Old Man and his fires appear in puffs of smoke once a room has scrolled in empty;
+  - the HUD's map only fills in once Link has the map, and the compass makes the boss's room blink;
+  - Link starts with 3 of his 6 hearts and nothing else;
+  - Stalfos die to one hit, and Gels twitch about a tile at a time;
+  - enemies never overlap blocks, and nothing is ever dropped inside one;
+  - a pushed block slides slowly, with Link walking behind it;
+  - a key carried by a Stalfos stays hidden until it dies.
+- **Sound** (Sean Kong): while Link is down to his last heart the music plays faster and higher, and the warning beep only sounds for the first three seconds.
 
 ## Building and running
 
@@ -20,9 +38,9 @@ The room files in `3902 Project/Levels/Dungeon1/` are copied next to the game wh
 | Key | Action |
 |---|---|
 | W A S D or arrow keys | Walk up, left, down, right. Link only walks in four directions; if two are held, up/down wins over left/right. If he only just catches the corner of a block, he slides round it |
-| Z or N | Swing the sword. Link can't move or use items until the swing finishes |
-| 1 | Fire an arrow |
-| 2 | Throw the boomerang. Only one can be out at a time; it comes back to Link |
+| Z or N | Swing the sword. Link can't move or use items until the swing finishes. Keep holding it to charge the sword: once he flashes (after about 0.7 seconds), let go for a spin attack and a sword wave |
+| 1 | Fire an arrow (one every half second) |
+| 2 | Throw the boomerang (the magic one, once he has it). Only one can be out at a time; it comes back to Link |
 | 3 | Drop a bomb on the tile in front of Link. It explodes after about a second, and hurts Link too if he is in the blast. Each one uses up a bomb |
 | X or B | Use the item in Link's B slot (bombs to start with; chosen on the inventory screen) |
 | E | Hurt Link, for testing: he loses a heart, flashes for a second and is knocked back a little |
@@ -38,6 +56,7 @@ The number keys on the numpad work too. While a Wallmaster is holding Link, he c
 | Enter | On the game over or win screen: play the level again |
 | R | Start the level again at any time: every room is reloaded from its file, and Link is back at the entrance with 3 hearts |
 | Q or Escape | Quit |
+| QUIT button | On the pause and inventory screens: clicking QUIT in the top-right corner with the left mouse button quits. It lights up while the mouse is over it |
 
 ### Jumping between rooms (for testing)
 | Input | Action |
@@ -91,6 +110,7 @@ There are just enough keys, as in the NES. From the entrance, get the keys in ro
 - **Blocks (top row):** square block, fish statue, dragon statue, blue gap, black tile, sand tile, stairs, white brick, ladder, and two fires with the Old Man between them.
 - **Enemies (middle):** Stalfos, Zol, Gel, Keese, Goriya, Wallmaster, Blade Trap and Aquamentus.
 - **Items (second row from the bottom):** heart, heart container, rupee, triforce piece, key, map, compass, bow, boomerang, bomb, clock and fairy.
+- The blue Goriya and the magic boomerang, new in Sprint 5, are in room 19.
 
 | Character | Sword hits to kill | What it does |
 |---|---|---|
@@ -99,6 +119,7 @@ There are just enough keys, as in the NES. From the entrance, get the keys in ro
 | Gel | 1 | Darts a whole tile at a time, fast, with only a moment's rest in between, shaking on the spot while it waits |
 | Keese | 1 | Takes off, flutters in all eight directions while speeding up and slowing down, then lands for a moment |
 | Goriya | 3 | Walks like a Stalfos, facing the way it walks; sometimes stops to throw a boomerang and waits for it to come back |
+| Blue Goriya | 5 | A Goriya with half as much health again; only in room 19 |
 | Wallmaster | 3 | Hides in the walls. When Link walks along a wall, one comes out a little ahead of him, creeps along the wall past him and goes back in; only one is out at a time. If it catches Link, it drags him towards the wall, and he is taken back to the entrance |
 | Blade Trap | can't be hurt | Waits, shoots out when Link lines up with it across or down the room, then slides slowly back |
 | Aquamentus | 6 | The boss: paces back and forth, roars, and every few seconds opens its mouth to breathe three fireballs |
@@ -141,7 +162,7 @@ Door kinds: `OpenDoor`, `KeyholeLockedDoor` (opened with a key), `DiamondLockedD
 
 - **Link** starts with 3 hearts, and can have up to 6: the HUD always shows 6, and the ones he doesn't have are pale. Each heart he picks up fills one in. Each hit takes one away, and he flashes for about a second, during which nothing can hurt him again. At one heart the low-health beep plays.
 - **Enemies appear** in a puff of smoke each time Link comes into their room, as in the NES; the Old Man and his fires appear the same way. For that half second they can't hurt Link or be hurt.
-- **Damage:** the sword takes 1 from an enemy, an arrow 2, and a bomb 4 (from every enemy in the blast). The boomerang stuns most enemies for 2 seconds (not Aquamentus), but kills Gels and Keese. The health of each enemy is in the table above.
+- **Damage:** the sword and the sword wave take 1 from an enemy, the spin attack and an arrow 2, and a bomb 4 (from every enemy in the blast). The boomerang stuns most enemies for 2 seconds (not Aquamentus), but kills Gels and Keese. The magic boomerang does the same, except to Goriyas and Stalfos, which lose half their full health (rounded up) instead: a Stalfos dies to it, and a Goriya to two. The health of each enemy is in the table above.
 - **An enemy that survives a hit** flashes and is knocked back a tile, unless a wall or block is in the way. **An enemy that dies** leaves a burst of light, and sometimes an item: a rupee (25% of the time), a heart (15%) or bombs (10%). An enemy carrying a key drops that instead; the key isn't shown on it. Whatever is dropped lands on clear floor, beside any block the enemy died over.
 
 | Item | What picking it up does |
@@ -153,12 +174,13 @@ Door kinds: `OpenDoor`, `KeyholeLockedDoor` (opened with a key), `DiamondLockedD
 | Key | One more key |
 | Map | The dungeon's rooms appear on the HUD's map (until then it only shows where Link is), and the map is shown on the inventory screen |
 | Compass | The boss's room blinks red on the HUD's map, and the compass is shown on the inventory screen |
+| Magic boomerang | Link's boomerang becomes magic, flying right across the room, and so do the Goriyas' boomerangs |
 | Triforce piece | Wins the game |
 | Bow, boomerang, clock, fairy | Nothing yet (see Differences) |
 
 ## Sound
 
-Every sound is a recording from the NES game (see Credits): the sword, arrows and the boomerang, bombs being dropped and exploding, Link being hurt and dying, the low-health beep, enemies being hit and dying, Aquamentus's roar and hits, picking up items, hearts and rupees, a key appearing, doors unlocking and shutters closing, the "secret" sound when a block is pushed or a wall is blown open, the stairs, the Old Man's message, and the triforce fanfare. The background music plays quietly under them, and M mutes only the music. `audio/AudioManager.cs` loads and plays them all.
+Every sound is a recording from the NES game (see Credits): the sword, arrows and the boomerang, bombs being dropped and exploding, Link being hurt and dying, the low-health beep, enemies being hit and dying, Aquamentus's roar and hits, picking up items, hearts and rupees, a key appearing, doors unlocking and shutters closing, the "secret" sound when a block is pushed or a wall is blown open, the stairs, the Old Man's message, and the triforce fanfare. The background music plays quietly under them, and M mutes only the music. While Link is down to his last heart, the music plays faster and higher, and the warning beep sounds for the first three seconds. `audio/AudioManager.cs` loads and plays them all.
 
 ## Collisions
 
@@ -171,7 +193,9 @@ Every sound is a recording from the NES game (see Credits): the sword, arrows an
 | Link and a bomb's explosion | Link is hurt, even by his own bomb |
 | Link's sword and an enemy | The enemy is hurt (Blade Traps can't be hurt) |
 | An arrow and an enemy | The first enemy it reaches is hurt, and the arrow disappears |
-| Link's boomerang and an enemy | The first enemy it reaches is stunned, and the boomerang flies back to Link |
+| Link's spin attack and enemies | Every enemy within about a tile all round Link is hurt and knocked back |
+| The sword wave and an enemy | The first enemy it reaches is hurt as by the sword, and the wave disappears; walls and blocks stop it too |
+| Link's boomerang and an enemy | The first enemy it reaches is stunned, and the boomerang flies back to Link. The magic boomerang hurts Goriyas and Stalfos instead |
 | A bomb's explosion and enemies | Every enemy in the blast (two tiles square) is hurt |
 | Any of Link's weapons and the Old Man | The fires beside the Old Man start shooting at Link |
 | Link and a wall, a solid block or a closed door | Link is stopped. Solid: square blocks, statues, water (blue gap), white bricks, fire, and plain walls, cracked walls, locked doors and shut shutters |
@@ -194,6 +218,7 @@ These are deliberate, or left for later:
 
 - **Bombs hurt Link**, which they don't in the NES. The instructor asked for this in the Sprint 3 feedback.
 - **Hearts Link picks up fill all 6 of his hearts**, from the 3 he starts with, and a heart container fills them all. In the NES a heart only gives back one he has lost, and a heart container adds one more.
+- **The spin attack, the sword wave, the magic boomerang, the blue Goriyas and room 19 aren't in the NES's first dungeon**; they are this sprint's additions (the spin attack comes from later Zelda games).
 - **There is no overworld**, so the entrance's bottom door doesn't lead anywhere.
 - **Link can fire arrows and throw the boomerang from the start**, before he has found the bow or the boomerang, and arrows don't cost rupees. Picking up the bow, boomerang, clock or fairy does nothing.
 - **The compass marks the boss's room** on the HUD's map, instead of the triforce's room next door.
@@ -219,17 +244,17 @@ These are deliberate, or left for later:
 | `Levels/Dungeon1/` | One CSV file per room |
 | `Collisions/` | `CollisionManager`, and `MovementCollisions`, `CombatCollisions` and `PickupCollisions`, which it calls |
 | `Colliders/` | `BoxCollider`, the hitbox that follows each object |
-| `Player/` | Link, his inventory, and his states in `Player/States/` (standing, walking, attacking, held by a Wallmaster, plus healthy and damaged) |
+| `Player/` | Link, his inventory, and his states in `Player/States/` (standing, walking, attacking, charging the sword, spinning, held by a Wallmaster, plus healthy and damaged) |
 | `Enemies/` | Every enemy, in `Wanderers/`, `Hoppers/`, `Bosses/` and `Traps/`; their shared base class `WanderingEnemy`, their health (`EnemyHealth`), death puff, and the puff of smoke they appear from (`SpawnCloud`); and their states in `Enemies/States/` |
 | `Npcs/` | Characters that don't fight (the Old Man) |
 | `Items/` | Items Link can pick up, and `ItemDrops`, which picks what a dead enemy leaves |
 | `Environment/` | Blocks, tiles, doors and walls |
-| `Projectiles/` | The sword swing, arrows, boomerangs, bombs and fireballs; `ProjectileFactory`, which creates them; and `ProjectileManager`, which holds every one in the room whoever fired it |
-| `UI/` | The HUD, the inventory screen, and `TextRenderer`, which draws text from the NES font |
+| `Projectiles/` | The sword swing, the spin attack and the sword wave, arrows, boomerangs, bombs and fireballs; `ProjectileFactory`, which creates them; and `ProjectileManager`, which holds every one in the room whoever fired it |
+| `UI/` | The HUD, the inventory screen, `ItemIcons` (the item pictures both of them show), the QUIT button, and `TextRenderer`, which draws text from the NES font |
 | `audio/` | `AudioManager`, which plays the music and sound effects |
 | `Sprites/` | The `Sprite` class and one sprite factory per kind of object |
 | `Commands/` | One command per action a key or mouse button can trigger |
-| `Input/` | The keyboard and mouse controllers, and 'CheatCodeController', which watches for cheat codes typed on the keyboard |
+| `Input/` | The keyboard and mouse controllers, and `CheatCodeController`, which watches for cheat codes typed on the keyboard |
 | `Movement/` | Random wandering shared by enemies and the fairy |
 | `Interfaces/` | The interfaces everything above implements |
 
@@ -237,20 +262,20 @@ These are deliberate, or left for later:
 
 **Design patterns:**
 - **State:** the game hands each frame to its current state (playing, paused, game over, ...), which switches to another when it should. Link, Gel, Zol, Keese, the Blade Trap and Aquamentus each hand their behaviour to a state object too. Link has two at once: what he's doing, and whether he's hurt.
-- **Command:** each key and mouse button is bound to a command object, and `KeyboardController` or `MouseController` runs it. Each game state binds its own keys, and `Game1` binds the few that work everywhere (quit, restart, mute). Keys can run once per press (most keys) or every frame they're held (movement). Link and the rooms never read the keyboard or mouse themselves.
+- **Command:** each key and mouse button is bound to a command object, and `KeyboardController` or `MouseController` runs it; `CheatCodeController` runs one when a whole cheat code has been typed. Each game state binds its own keys, and `Game1` binds the few that work everywhere (quit, restart, mute). Keys can run once per press (most keys) or every frame they're held (movement). Link and the rooms never read the keyboard or mouse themselves.
 - **Factory:** every sprite-sheet rectangle lives in a sprite factory in `Sprites/`. Link, the enemies and the Old Man's fires create what they fire through `ProjectileFactory`, so they only depend on `IProjectile`.
 - **Data-driven rooms:** `RoomLoader` turns each kind of object named in a room file into an object through a table of constructors, so adding a new kind of enemy or block to the files means adding one line to a table, not a new `switch` case.
 - **Collisions are detected in one place and handled by the objects:** the collision classes only find what is touching and tell the objects involved (`TakeDamage`, `OnBlocked`, `Hit`, `Grab`, `Push`); each object decides what that means for it.
 - **Interfaces for what objects can do:** the collisions and rooms ask what an object can do rather than what it is, e.g. `ILockedDoor`, `IShutterDoor`, `IBombableWall`, `IPushableBlock`, `ILinkGrabber`, `IHidingEnemy`, `IAppearsOnEntry` (the Old Man and his fires) and `IBoss` (which room the compass marks).
 
-## Sprint 5 ideas
+## Ideas for later
 
-What we looked into for the next sprint:
+What we looked into but haven't done:
 
 - **A title screen and start menu.** The NES title screen is already on a sprite sheet we have (`TLOZTitleScreen-transparent.png`), and a title state fits into the game state machine.
 - **The overworld**, from `TLOZOverworld-transparent.png`, so the entrance's bottom door leads somewhere. Overworld screens could use the same room files with a new kind of `Tiles` line.
 - **Settings from a file** (Link's speed, damage, drop chances), so the game can be tuned without recompiling. The numbers are already named in one place each, so this means loading them instead.
-- **Fixing the differences above:** finding the bow and boomerang before using them, the map and compass on the HUD, Aquamentus aiming at Link, and drops disappearing.
+- **Fixing the differences above:** finding the bow and boomerang before using them, Aquamentus aiming at Link, and drops disappearing.
 - **A gamepad controller**, as another `IController`, so the game can be played with a controller as well as the keyboard.
 
 ## Tools and processes
