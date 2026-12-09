@@ -17,7 +17,8 @@ namespace Interfaces
         public void Stun();
 
         // What the magic boomerang does: the same as the boomerang, except to the tougher enemies (Goriya and
-        // Stalfos), which it hurts instead, enough that a second hit kills them. hitFrom is where it hit from
+        // Stalfos), which it hurts instead, taking off half their full health rounded up: a second hit kills a
+        // Goriya, and a Stalfos dies to the first. hitFrom is where it hit from
         public void HitByMagicBoomerang(Vector2 hitFrom);
 
     }
