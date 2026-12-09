@@ -37,10 +37,15 @@ namespace Sprites
         private static readonly Rectangle[] DeathPuffFrames = [new(0, 0, 16, 16), new(16, 0, 16, 16), new(32, 0, 16, 16), new(48, 0, 15, 16)];
         private const float DeathPuffFrameTime = 0.08f;
 
+        // --- Spawn cloud sheet: a puff of smoke that thins away as an enemy appears from it ---
+        private static readonly Rectangle[] SpawnCloudFrames = [new(0, 0, 16, 16), new(16, 0, 16, 16), new(32, 0, 16, 16)];
+        private const float SpawnCloudTime = 0.5f; // seconds, all three frames
+        private static readonly float SpawnCloudFrameTime = SpawnCloudTime / SpawnCloudFrames.Length;
 
         private Texture2D texture;
         private Texture2D bossTexture;
         private Texture2D deathTexture;
+        private Texture2D spawnCloudTexture;
 
         public static EnemySpriteFactory Instance { get; } = new EnemySpriteFactory();
 
@@ -53,12 +58,19 @@ namespace Sprites
             texture = content.Load<Texture2D>(ContentNames.DungeonEnemiesSheet);
             bossTexture = content.Load<Texture2D>(ContentNames.BossesSheet);
             deathTexture = content.Load<Texture2D>(ContentNames.EnemyDeathSheet);
+            spawnCloudTexture = content.Load<Texture2D>(ContentNames.SpawnCloudSheet);
         }
 
         // Plays once, then IsFinished
         public ISprite CreateDeathPuffSprite()
         {
             return new Sprite(deathTexture, SpriteFrame.FromSources(DeathPuffFrames), DeathPuffFrameTime, loops: false);
+        }
+
+        // Plays once, then IsFinished
+        public ISprite CreateSpawnCloudSprite()
+        {
+            return new Sprite(spawnCloudTexture, SpriteFrame.FromSources(SpawnCloudFrames), SpawnCloudFrameTime, loops: false);
         }
 
         public ISprite CreateStalfosSprite()

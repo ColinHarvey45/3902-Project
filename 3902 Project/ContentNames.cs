@@ -11,6 +11,7 @@ namespace CSE_3902_Project
         public const string DungeonEnemiesSheet = "TLOZDungeonEnemies-transparent";
         public const string BossesSheet = "TLOZBosses-transparent";
         public const string EnemyDeathSheet = "TLOZEnemyDeath";
+        public const string SpawnCloudSheet = "TLOZSpawnCloud";
         public const string DungeonSheet = "TLOZDungeon-transparent";
         public const string NpcsSheet = "TLOZNPCs-transparent";
         public const string ItemsSheet = "TLOZItems";
