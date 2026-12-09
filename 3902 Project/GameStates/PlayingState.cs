@@ -16,6 +16,7 @@ namespace GameStates
         private readonly GameStateMachine game;
         private readonly KeyboardController keyboard = new();
         private readonly MouseController mouse;
+        private readonly CheatCodeController cheats = new();
         private readonly IController[] controllers;
 
         // window is where the mouse can click
@@ -23,13 +24,18 @@ namespace GameStates
         {
             this.game = game;
             mouse = new MouseController(window);
-            controllers = [keyboard, mouse];
+            controllers = [keyboard, mouse, cheats];
 
             RegisterLinkCommands(game.Link);
             RegisterRoomCommands(game.Rooms);
 
             keyboard.RegisterCommand(Keys.Space, new PauseCommand(game));
             keyboard.RegisterCommand(Keys.F, new OpenItemSelectionCommand(game));
+
+            // Cheat code (the Konami code): up up down down left right left right refills Link's hearts
+            cheats.RegisterCode(
+                [Keys.Up, Keys.Up, Keys.Down, Keys.Down, Keys.Left, Keys.Right, Keys.Left, Keys.Right],
+                new RefillHeartsCommand(game.Link));
         }
 
         public void Enter()
