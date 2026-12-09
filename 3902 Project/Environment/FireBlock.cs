@@ -6,10 +6,11 @@ using Sprites;
 
 namespace Environment
 {
-    // A fire beside the Old Man. It just burns, until Link attacks the Old Man: from then on it shoots a fireball
-    // at Link every so often, as in the NES. Its fireballs go into projectiles
+    // A fire beside the Old Man, which appears with him in a puff of smoke each time Link comes in. It just burns,
+    // until Link attacks the Old Man: from then on it shoots a fireball at Link every so often, as in the NES. Its
+    // fireballs go into projectiles
     internal sealed class FireBlock(Vector2 position, ProjectileManager projectiles)
-        : Block(position, BlockSpriteFactory.Instance.CreateFireSprite()), ILinkWatcher, INpcGuard
+        : Block(position, BlockSpriteFactory.Instance.CreateFireSprite()), ILinkWatcher, INpcGuard, IAppearsOnEntry
     {
         private const float ShotInterval = 1.5f; // seconds
         private const float FireballSpeed = 150f; // pixels per second
@@ -37,6 +38,12 @@ namespace Environment
 
             provoked = true;
             timeSinceShot = ShotInterval;
+        }
+
+        // Coming back after attacking the Old Man, Link finds the fire calm again, as in the NES
+        public void Appear()
+        {
+            provoked = false;
         }
 
         public override void Update(GameTime gameTime)

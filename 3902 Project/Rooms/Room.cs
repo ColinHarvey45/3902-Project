@@ -33,7 +33,7 @@ namespace Rooms
         // The bursts left where enemies have just died
         private readonly List<DeathPuff> deathPuffs = [];
 
-        // The puffs of smoke the room's enemies and NPCs appear from each time Link comes in (see Enter)
+        // The puffs of smoke the room's enemies, NPCs and fires appear from each time Link comes in (see Enter)
         private readonly List<SpawnCloud> spawnClouds = [];
 
         // Items that appear once the room is cleared, like most of the keys in the NES (see IsCleared)
@@ -61,8 +61,11 @@ namespace Rooms
         // True once Link has been in the room, which is when it appears on the pause screen's map
         public bool Visited { get; private set; }
 
-        // True while the smoke the enemies and NPCs appear from hasn't cleared yet (see Enter)
+        // True while the smoke the enemies, NPCs and fires appear from hasn't cleared yet (see Enter)
         private bool IsAppearing => spawnClouds.Count > 0;
+
+        // A block that appears with them (one of the Old Man's fires) is left out until the smoke clears
+        private bool IsStillAppearing(IBlock block) => IsAppearing && block is IAppearsOnEntry;
 
         // The door (or plain wall) filling the gap in each wall, and the sides that have a doorway (a door,
         // locked or not, or an opening) rather than a plain wall
@@ -91,8 +94,9 @@ namespace Rooms
         }
 
         // Link has just come in: through a doorway, down the stairs, by a jump, or at the start. As in the NES, every
-        // enemy still alive in the room, and the Old Man, appears in a puff of smoke, and until it clears they wait
-        // unseen and nothing can touch them. Wallmasters hiding in the walls stay hidden
+        // enemy still alive in the room, the Old Man and his fires appear in a puff of smoke, and until it clears
+        // they wait unseen and nothing can touch the enemies or the Old Man (the fires are still solid). Wallmasters
+        // hiding in the walls stay hidden
         public void Enter()
         {
             Visited = true;
@@ -106,6 +110,12 @@ namespace Rooms
 
             foreach (INpc npc in npcs)
                 AppearAt(npc.Collider);
+
+            foreach (IBlock block in blocks)
+            {
+                if (block is IAppearsOnEntry)
+                    AppearAt(block.Collider);
+            }
         }
 
         private void AppearAt(ICollider collider)
@@ -255,7 +265,10 @@ namespace Rooms
         public void Update(GameTime gameTime)
         {
             foreach (IBlock block in blocks)
-                block.Update(gameTime);
+            {
+                if (!IsStillAppearing(block))
+                    block.Update(gameTime);
+            }
 
             foreach (IItem item in items)
                 item.Update(gameTime);
@@ -275,12 +288,21 @@ namespace Rooms
                 OpenShutters();
         }
 
+        // Once the smoke has cleared, the blocks that appeared from it are told so
         private void UpdateSpawnClouds(GameTime gameTime)
         {
             foreach (SpawnCloud spawnCloud in spawnClouds)
                 spawnCloud.Update(gameTime);
 
             spawnClouds.RemoveAll(spawnCloud => spawnCloud.IsFinished);
+            if (IsAppearing)
+                return;
+
+            foreach (IBlock block in blocks)
+            {
+                if (block is IAppearsOnEntry appeared)
+                    appeared.Appear();
+            }
         }
 
         private void UpdateCharacters(GameTime gameTime)
@@ -379,7 +401,10 @@ namespace Rooms
             }
 
             foreach (IBlock block in blocks)
-                block.Draw(spriteBatch);
+            {
+                if (!IsStillAppearing(block))
+                    block.Draw(spriteBatch);
+            }
 
             foreach (IItem item in items)
                 item.Draw(spriteBatch);
