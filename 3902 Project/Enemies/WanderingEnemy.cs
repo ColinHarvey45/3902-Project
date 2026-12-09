@@ -164,8 +164,11 @@ namespace Enemies
             if (IsDead)
                 return;
 
-            Sprite.Draw(spriteBatch, Position, Health.Tint);
+            Sprite.Draw(spriteBatch, Position + DrawOffset, Health.Tint);
         }
+
+        // How far from Position its picture is drawn this frame, e.g. as it shakes; its hitbox doesn't move with it
+        protected virtual Vector2 DrawOffset => Vector2.Zero;
 
         protected void Wander(GameTime gameTime)
         {

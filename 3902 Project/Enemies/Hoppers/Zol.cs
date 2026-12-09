@@ -13,15 +13,16 @@ namespace Enemies.Hoppers
     internal sealed class Zol : HoppingEnemy, ISplittingEnemy
     {
         private const float ZolHopSpeed = 1f; // pixels per frame
-        private const float ZolHopTime = 1f;
-        private const float ZolMaxRestTime = 1.5f;
+        private const float ZolHopTime = 1f; // seconds
+        private const float ZolShortestRest = 0.75f; // seconds
+        private const float ZolLongestRest = 1.5f; // seconds
         private const int ZolHealth = 2;
 
         // The Gels land a quarter of a tile either side of where it was
         private static readonly Vector2 GelSpacing = new(RoomLayout.TileSize / 4f, 0);
 
         public Zol(Vector2 startPosition)
-            : base(startPosition, ZolHopSpeed, ZolHopTime, ZolMaxRestTime)
+            : base(startPosition, ZolHopSpeed, ZolHopTime, ZolShortestRest, ZolLongestRest)
         {
             Health = new EnemyHealth(ZolHealth);
             Sprite = EnemySpriteFactory.Instance.CreateZolSprite();

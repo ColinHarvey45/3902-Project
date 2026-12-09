@@ -17,11 +17,12 @@ namespace Enemies.States
         public HopperRestingState(HoppingEnemy enemy)
         {
             this.enemy = enemy;
-            restTime = enemy.MaxRestTime * (0.5f + 0.5f * (float)RandomGenerator.NextDouble());
+            restTime = enemy.ShortestRest + (enemy.LongestRest - enemy.ShortestRest) * (float)RandomGenerator.NextDouble();
         }
 
         public void Update(GameTime gameTime)
         {
+            enemy.Rest();
             timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             if (timer >= restTime)

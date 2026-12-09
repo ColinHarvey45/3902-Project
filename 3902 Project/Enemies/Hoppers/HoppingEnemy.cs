@@ -15,10 +15,14 @@ namespace Enemies.Hoppers
         // How long one hop lasts, in seconds
         public float HopTime { get; }
 
-        // The longest it rests between hops, in seconds; each rest is somewhere between half this and this
-        public float MaxRestTime { get; }
+        // Each rest lasts a random time between these, in seconds
+        public float ShortestRest { get; }
+        public float LongestRest { get; }
 
-        protected HoppingEnemy(Vector2 startPosition, float hopSpeed, float hopTime, float maxRestTime,
+        // How many frames it has been resting for; 0 while it hops
+        protected int FramesRested { get; private set; }
+
+        protected HoppingEnemy(Vector2 startPosition, float hopSpeed, float hopTime, float shortestRest, float longestRest,
             int colliderWidth = DefaultColliderSize,
             int colliderHeight = DefaultColliderSize,
             Point colliderOffset = default)
@@ -27,7 +31,8 @@ namespace Enemies.Hoppers
         {
             Movement.Speed = hopSpeed;
             HopTime = hopTime;
-            MaxRestTime = maxRestTime;
+            ShortestRest = shortestRest;
+            LongestRest = longestRest;
             state = new HopperHoppingState(this);
         }
 
@@ -50,6 +55,7 @@ namespace Enemies.Hoppers
         // Called by the hopping state when a hop begins
         public void StartHop()
         {
+            FramesRested = 0;
             Movement.TurnRandomly();
         }
 
@@ -57,6 +63,12 @@ namespace Enemies.Hoppers
         public void HopForward()
         {
             Position = Movement.Step(Position);
+        }
+
+        // Called by the resting state every frame of a rest
+        public void Rest()
+        {
+            FramesRested++;
         }
     }
 }

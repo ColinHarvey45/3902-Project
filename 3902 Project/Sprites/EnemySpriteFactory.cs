@@ -13,6 +13,9 @@ namespace Sprites
         private const float WalkFrameTime = 0.15f;
         private const float BossWalkFrameTime = 0.3f;
 
+        // The Gel wobbles three times as fast as the others walk, so it looks as twitchy as it does in the NES
+        private const float GelFrameTime = 0.05f; // seconds
+
         private static readonly Rectangle StalfosFrame = new(1, 59, 16, 16);
         private static readonly Rectangle[] ZolFrames = [new(77, 11, 16, 16), new(93, 11, 16, 16)];
         private static readonly Rectangle[] GelFrames = [new(0, 15, 9, 16), new(9, 15, 9, 16)];
@@ -85,7 +88,7 @@ namespace Sprites
 
         public ISprite CreateGelSprite()
         {
-            return Walking(SpriteFrame.FromSources(GelFrames));
+            return new Sprite(texture, SpriteFrame.FromSources(GelFrames), GelFrameTime, loops: true);
         }
 
         public ISprite CreateKeeseSprite()
