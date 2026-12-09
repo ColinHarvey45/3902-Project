@@ -12,7 +12,7 @@ namespace Enemies.Bosses
 {
     // The dungeon 1 boss: paces back and forth, and every so often opens its mouth to breathe
     // a spread of three fireballs. Its state decides whether its mouth is open
-    internal sealed class Aquamentus : IDamageable
+    internal sealed class Aquamentus : IDamageable, IBoss
     {
         private const float PaceSpeed = 0.5f; // pixels per frame
         private const float PaceDistance = 48f; // how far it walks either side of where it started

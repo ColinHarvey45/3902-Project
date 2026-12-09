@@ -6,6 +6,7 @@ using Rooms;
 using Sprites;
 using System;
 using System.Globalization;
+using System.Linq;
 
 namespace UI
 {
@@ -54,9 +55,20 @@ namespace UI
         private static readonly Rectangle MapMarker = new(2, 0, 3, 3);
         private static readonly Color MapMarkerColor = new(252, 252, 252);
 
+        // Once Link has the compass, a red marker the same size as his blinks on the boss's room (the NES's marks the
+        // triforce's room, next door)
+        private static readonly Color BossMarkerColor = new(216, 40, 0);
+        private const int BossMarkerBlinkFrames = 15; // frames on, then as many off: a quarter of a second each at 60 fps
+
         private readonly IPlayer link;
         private readonly RoomManager rooms;
         private readonly int level;
+
+        // Where the boss's room is on the map, or null if no room on it has a boss
+        private readonly Point? bossRoom;
+
+        // Counts the frames, round and round, to time the boss marker's blinking (see DrawMap)
+        private int blinkFrame;
 
         // 0 to 9
         private const int DigitCount = 10;
@@ -82,6 +94,10 @@ namespace UI
             this.link = link;
             this.rooms = rooms;
             this.level = level;
+
+            // Looked for now, while every room has all its enemies: once the boss dies he is gone from his room
+            bossRoom = rooms.AllRooms
+                .FirstOrDefault(room => room.MapPosition != null && room.Enemies.Any(enemy => enemy is IBoss))?.MapPosition;
 
             for (int digit = 0; digit < digits.Length; digit++)
                 digits[digit] = HudSpriteFactory.Instance.CreateDigitSprite(digit);
@@ -143,7 +159,7 @@ namespace UI
         }
 
         // As in the NES, the rooms only appear once Link has found the dungeon's map, but the marker on the room he is
-        // in is always there
+        // in is always there. It goes on top, so he can still see it in the boss's room
         private void DrawMap(SpriteBatch spriteBatch)
         {
             if (link.Inventory.HasMap)
@@ -154,6 +170,11 @@ namespace UI
                         mapRoom.Draw(spriteBatch, Screen(MapRoomAt(cell)));
                 }
             }
+
+            // The HUD is drawn once a frame and has no Update, so the blinking is timed here
+            blinkFrame = (blinkFrame + 1) % (2 * BossMarkerBlinkFrames);
+            if (link.Inventory.HasCompass && bossRoom is Point boss && blinkFrame < BossMarkerBlinkFrames)
+                DrawMarker(spriteBatch, boss, BossMarkerColor);
 
             if (rooms.CurrentRoom.MapPosition is Point here)
                 DrawMarker(spriteBatch, here, MapMarkerColor);
