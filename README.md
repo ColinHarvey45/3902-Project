@@ -302,7 +302,7 @@ We wrote the tests against the game as it was before the Sprint 5 refactor, then
 - **Automated tests** (xUnit), in `3902 Project.Tests` (see Testing).
 - **.NET code analyzers (Roslyn)** with Microsoft's recommended rules, on the game and the tests. The build has 0 warnings; every warning the analyzers found, and how it was fixed or why it was suppressed, is in [CodeAnalysis.md](CodeAnalysis.md).
 - **Code reviews** for readability and maintainability, kept in the `CodeReviews/` folder.
-- **Sprint reflections:** [Sprint2Reflections.md](Sprint2Reflections.md), [Sprint3Reflections.md](Sprint3Reflections.md) and [Sprint4Reflections.md](Sprint4Reflections.md).
+- **Sprint reflections:** [Sprint2Reflections.md](Sprint2Reflections.md), [Sprint3Reflections.md](Sprint3Reflections.md), [Sprint4Reflections.md](Sprint4Reflections.md) and [Sprint5Reflections.md](Sprint5Reflections.md).
 
 ## Credits
 
