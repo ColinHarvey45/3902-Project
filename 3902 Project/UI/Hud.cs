@@ -50,8 +50,7 @@ namespace UI
         ];
 
         // The map is 8 x 8 rooms; each takes 8 x 4 pixels, and the marker for the room Link is in is a small block inside it
-        private const int MapRoomWidth = 8;
-        private const int MapRoomHeight = 4;
+        private static readonly Point MapRoomSize = new(8, 4);
         private static readonly Rectangle MapMarker = new(2, 0, 3, 3);
         private static readonly Color MapMarkerColor = new(252, 252, 252);
 
@@ -67,7 +66,7 @@ namespace UI
         // Where the boss's room is on the map, or null if no room on it has a boss
         private readonly Point? bossRoom;
 
-        // Counts the frames, round and round, to time the boss marker's blinking (see DrawMap)
+        // Counts the frames, round and round (see Update)
         private int blinkFrame;
 
         // 0 to 9
@@ -85,9 +84,6 @@ namespace UI
         private readonly ItemIcons itemIcons = new();
         private readonly ISprite aItem = ItemSpriteFactory.Instance.CreateSwordSprite();
 
-        // Where the top-left corner of the HUD is on screen this time it is drawn
-        private Vector2 origin;
-
         // level is the dungeon's number, shown after "LEVEL-"
         public Hud(IPlayer link, RoomManager rooms, int level)
         {
@@ -103,107 +99,94 @@ namespace UI
                 digits[digit] = HudSpriteFactory.Instance.CreateDigitSprite(digit);
         }
 
+        // Called once a frame, whatever screen is showing, to time the boss marker's blinking
+        public void Update()
+        {
+            blinkFrame = (blinkFrame + 1) % (2 * BossMarkerBlinkFrames);
+        }
+
         // At the top of the screen
         public void Draw(SpriteBatch spriteBatch)
         {
             Draw(spriteBatch, Vector2.Zero);
         }
 
-        // The pause screen draws the HUD at the bottom of the screen, so it can go anywhere: at is its top-left corner
-        public void Draw(SpriteBatch spriteBatch, Vector2 at)
+        // The inventory screen draws the HUD at the bottom of the screen, so it can go anywhere: origin is its
+        // top-left corner
+        public void Draw(SpriteBatch spriteBatch, Vector2 origin)
         {
-            origin = at;
             frame.Draw(spriteBatch, origin);
 
             foreach (Rectangle standIn in StandIns)
-                Fill(spriteBatch, standIn, Color.Black);
+                SheetPixels.Fill(spriteBatch, origin, standIn, Color.Black);
 
-            levelLabel.Draw(spriteBatch, Screen(LevelLabelAt));
-            DrawNumber(spriteBatch, LevelNumberAt, level);
+            levelLabel.Draw(spriteBatch, SheetPixels.ToScreen(origin, LevelLabelAt));
+            DrawNumber(spriteBatch, SheetPixels.ToScreen(origin, LevelNumberAt), level);
 
-            DrawCount(spriteBatch, RupeeCounterAt, link.Inventory.Rupees);
-            DrawCount(spriteBatch, KeyCounterAt, link.Inventory.Keys);
-            DrawCount(spriteBatch, BombCounterAt, link.Inventory.Bombs);
+            DrawCount(spriteBatch, SheetPixels.ToScreen(origin, RupeeCounterAt), link.Inventory.Rupees);
+            DrawCount(spriteBatch, SheetPixels.ToScreen(origin, KeyCounterAt), link.Inventory.Keys);
+            DrawCount(spriteBatch, SheetPixels.ToScreen(origin, BombCounterAt), link.Inventory.Bombs);
 
-            itemIcons.For(link.EquippedItem, link.Inventory).Draw(spriteBatch, Screen(BItemAt));
+            itemIcons.For(link.EquippedItem, link.Inventory).Draw(spriteBatch, SheetPixels.ToScreen(origin, BItemAt));
             // The sword is 7 pixels wide in a slot 8 wide, so it is shifted half a pixel to sit in the middle
-            aItem.Draw(spriteBatch, Screen(AItemAt) + new Vector2(Scale / 2f, 0));
+            aItem.Draw(spriteBatch, SheetPixels.ToScreen(origin, AItemAt) + new Vector2(Scale / 2f, 0));
 
-            DrawHearts(spriteBatch);
-            DrawMap(spriteBatch);
+            DrawHearts(spriteBatch, SheetPixels.ToScreen(origin, HeartsAt));
+            DrawMap(spriteBatch, origin);
         }
 
-        // "X14": an X, then the number
-        private void DrawCount(SpriteBatch spriteBatch, Point at, int count)
+        // "X14": an X, then the number. at is on screen
+        private void DrawCount(SpriteBatch spriteBatch, Vector2 at, int count)
         {
-            multiplySign.Draw(spriteBatch, Screen(at));
-            DrawNumber(spriteBatch, new Point(at.X + GlyphSize, at.Y), Math.Min(count, MaxCountShown));
+            multiplySign.Draw(spriteBatch, at);
+            DrawNumber(spriteBatch, at + new Vector2(GlyphSize * Scale, 0), Math.Min(count, MaxCountShown));
         }
 
-        private void DrawNumber(SpriteBatch spriteBatch, Point at, int number)
+        // at is on screen
+        private void DrawNumber(SpriteBatch spriteBatch, Vector2 at, int number)
         {
             string text = number.ToString(CultureInfo.InvariantCulture);
             for (int i = 0; i < text.Length; i++)
-                digits[text[i] - '0'].Draw(spriteBatch, Screen(new Point(at.X + i * GlyphSize, at.Y)));
+                digits[text[i] - '0'].Draw(spriteBatch, at + new Vector2(i * GlyphSize * Scale, 0));
         }
 
         // A slot for every heart Link could ever have, from the left: red for the ones he has, and pale for the rest,
-        // whether he has lost them or not found their heart containers yet
-        private void DrawHearts(SpriteBatch spriteBatch)
+        // whether he has lost them or not found their heart containers yet. at is on screen
+        private void DrawHearts(SpriteBatch spriteBatch, Vector2 at)
         {
             for (int i = 0; i < GameSettings.MostHearts; i++)
             {
                 ISprite heart = i < link.Health ? fullHeart : emptyHeart;
-                heart.Draw(spriteBatch, Screen(new Point(HeartsAt.X + i * GlyphSize, HeartsAt.Y)));
+                heart.Draw(spriteBatch, at + new Vector2(i * GlyphSize * Scale, 0));
             }
         }
 
         // As in the NES, the rooms only appear once Link has found the dungeon's map, but the marker on the room he is
         // in is always there. It goes on top, so he can still see it in the boss's room
-        private void DrawMap(SpriteBatch spriteBatch)
+        private void DrawMap(SpriteBatch spriteBatch, Vector2 origin)
         {
             if (link.Inventory.HasMap)
-            {
-                foreach (Room room in rooms.AllRooms)
-                {
-                    if (room.MapPosition is Point cell)
-                        mapRoom.Draw(spriteBatch, Screen(MapRoomAt(cell)));
-                }
-            }
+                DrawMapRooms(spriteBatch, origin);
 
-            // The HUD is drawn once a frame and has no Update, so the blinking is timed here
-            blinkFrame = (blinkFrame + 1) % (2 * BossMarkerBlinkFrames);
             if (link.Inventory.HasCompass && bossRoom is Point boss && blinkFrame < BossMarkerBlinkFrames)
-                DrawMarker(spriteBatch, boss, BossMarkerColor);
+                SheetPixels.FillMarker(spriteBatch, origin, MapRoomAt(boss), MapMarker, BossMarkerColor);
 
             if (rooms.CurrentRoom.MapPosition is Point here)
-                DrawMarker(spriteBatch, here, MapMarkerColor);
+                SheetPixels.FillMarker(spriteBatch, origin, MapRoomAt(here), MapMarker, MapMarkerColor);
         }
 
-        // A marker inside the given room's place on the map
-        private void DrawMarker(SpriteBatch spriteBatch, Point cell, Color color)
+        private void DrawMapRooms(SpriteBatch spriteBatch, Vector2 origin)
         {
-            Point room = MapRoomAt(cell);
-            Fill(spriteBatch, new Rectangle(room.X + MapMarker.X, room.Y + MapMarker.Y, MapMarker.Width, MapMarker.Height), color);
+            foreach (Room room in rooms.AllRooms)
+            {
+                if (room.MapPosition is Point cell)
+                    mapRoom.Draw(spriteBatch, SheetPixels.ToScreen(origin, MapRoomAt(cell)));
+            }
         }
 
         private static Point MapRoomAt(Point cell)
         {
-            return new Point(MapAt.X + cell.X * MapRoomWidth, MapAt.Y + cell.Y * MapRoomHeight);
-        }
-
-        // area is in sheet pixels
-        private void Fill(SpriteBatch spriteBatch, Rectangle area, Color color)
-        {
-            Solid.Fill(spriteBatch,
-                new Rectangle((int)origin.X + area.X * Scale, (int)origin.Y + area.Y * Scale, area.Width * Scale, area.Height * Scale),
-                color);
-        }
-
-        // Where a point on the frame, in sheet pixels, is on screen
-        private Vector2 Screen(Point sheetPixels)
-        {
-            return origin + new Vector2(sheetPixels.X * Scale, sheetPixels.Y * Scale);
+            return SheetPixels.MapRoomAt(MapAt, cell, MapRoomSize);
         }
     }
 }

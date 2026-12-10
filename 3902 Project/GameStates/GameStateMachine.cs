@@ -75,6 +75,7 @@ namespace GameStates
         public void Update(GameTime gameTime)
         {
             Current.Update(gameTime);
+            Hud.Update();
 
             // As in the NES, a warning beep while Link is down to his last heart, but not on the other screens
             bool lowOnHearts = Link.Health is > 0 and <= LowHealthHearts;
