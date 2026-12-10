@@ -1,0 +1,74 @@
+READABILITY REVIEW
+ 
+Author of code review: Sean Kong
+Date of code review: 2026-12-09
+Sprint number: Sprint 5
+File reviewed: Projectiles/SwordWave.cs
+Author of file reviewed: Colin Harvey
+Time taken to complete review: 10 minutes
+ 
+COMMENTS - WHAT IS READABLE:
+- The summary comment at the top says what the wave is, when it appears (when Link lets go of
+  a charged sword), how it flies, what ends it, and how much it hurts, so a reader can
+  understand the class before reading any code.
+- Names and comments on constants and fields explain themselves: Speed is "pixels per second",
+  OffscreenMargin says why it is bigger than half the wave, ColliderSize says the wave is 16 x 16
+  on the sheet and the whole of it is the hitbox, and the position field says it is the middle of
+  the wave. The comment in the constructor about the box starting half its size up and left makes
+  the offset easy to follow.
+- The class is short (about 60 lines of code) and each method does one thing: Update moves it
+  and checks whether it has left the room, Draw draws, HitEnemy hurts, Hit ends it.
+- Damage comes from GameSettings.SwordDamage, so it is clear from the code that the wave is
+  meant to do the same damage as the sword.
+ 
+COMMENTS - WHAT IS NOT READABLE:
+- The line that creates the collider (new BoxCollider(new Rectangle(0, 0, ColliderSize,
+  ColliderSize), new Point(-ColliderSize / 2, -ColliderSize / 2))) is long, with the same
+  size written three times; a reader has to work out that the first rectangle is the size and
+  the Point is the offset to centre it. A short helper, or a local called "half", would read
+  more easily.
+- The comment says the wave's hitbox is 16 x 16 "on the sheet", and ColliderSize is written as
+  16 * Sprite.Scale, but the 16 is also written in ProjectileSpriteFactory (WaveUpFrame and
+  WaveRightFrame). The two numbers are connected only by the comment, so a reader cannot tell
+  which one to change if the picture changes.
+
+
+CODE QUALITY REVIEW
+ 
+Author of code review: Sean Kong
+Date of code review: 2026-12-09
+Sprint number: Sprint 5
+File reviewed: Projectiles/SwordWave.cs
+Author of file reviewed: Colin Harvey
+ 
+COMMENTS ON CODE QUALITY:
+- Strengths: SwordWave implements IProjectile directly and uses every member, has no type flags,
+  and leaves the decisions about what to do on a hit to itself, so the collision code needs no
+  special case for waves. Damage uses GameSettings.SwordDamage instead of its own number, the
+  hitbox follows the wave every frame, and the wave removes itself once it has left the room.
+- Duplicated code: SwordWave and Arrow are almost the same class. Both have the same fields
+  (sprite, velocity, flightArea, position), the same constructor steps (start position, velocity
+  from the direction, flight area inflated by OffscreenMargin, box centred on position), the same
+  Update, Draw and Hit. Only the speed, the damage, the hitbox shape and the sprite differ. A fix
+  made in one (for example, a bug in how the flight area is checked) has to be copied to the
+  other, and the Boomerang and Fireball probably repeat parts of it too.
+- The hitbox is tied to a number written in two places (the 16 x 16 frame in
+  ProjectileSpriteFactory and ColliderSize here), so changing the picture does not change the
+  hitbox.
+
+HYPOTHETICAL CHANGE:
+Suppose a future sprint adds a stronger wave (from a better sword) that passes through enemies
+and keeps flying until it reaches a wall or a block, hurting each enemy it passes once. This
+class cannot do that without changes outside it. Hit() is the only way for the collision code
+to end a projectile, and it is called for enemies (in CombatCollisions.HitEnemiesTouching, after
+HitEnemy) and for walls and blocks (in MovementCollisions.ProjectilesHitWallsAndBlocks) in the
+same way, so the wave cannot tell what it hit. Making Hit() do nothing, as the sword swing does,
+would let the wave pass through enemies but also through walls. The change would need either a
+second method on IProjectile (for example HitObstacle) or an argument saying what was hit, which
+means changing the interface, both collision classes, and every class that implements IProjectile.
+The IsBlast flag can't be used as a shortcut, because it also makes the projectile hurt Link and
+open cracked walls (BlastsHurtLink and BlastsOpenWalls). A shared base class for projectiles that
+fly straight (speed, damage, hitbox size, sprite as parameters) would also remove the duplication
+with Arrow, so that the stronger wave would be a few lines.
+ 
+ 
