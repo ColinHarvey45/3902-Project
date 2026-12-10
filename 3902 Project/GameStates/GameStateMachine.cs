@@ -43,7 +43,6 @@ namespace GameStates
         public Hud Hud { get; private set; }
         public TextRenderer Text { get; } = new();
 
-        // Closes the game; the menus' QUIT button runs it
         public ICommand Quit { get; } = quit;
 
         // Every room as it is in its file, Link at the entrance with full hearts and nothing picked up, and playing

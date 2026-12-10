@@ -32,7 +32,6 @@ namespace GameStates
             keyboard.RegisterCommand(Keys.G, new InventoryEquipItemCommand(selection));
         }
 
-        // The highlight starts on the item Link has equipped
         public void Enter()
         {
             selection.Open();
