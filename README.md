@@ -23,8 +23,12 @@ Sprint 5 extends the game, with topics from the sprint's list:
   - Stalfos die to one hit, and Gels twitch about a tile at a time;
   - enemies never overlap blocks, and nothing is ever dropped inside one;
   - a pushed block slides slowly, with Link walking behind it;
-  - a key carried by a Stalfos stays hidden until it dies.
+  - a key carried by a Stalfos stays hidden until it dies;
+  - Link has to find the boomerang, the bow and bombs before he can use them, his B slot starts empty, and each arrow costs a rupee;
+  - the spin attack moves with Link if he is knocked back mid-spin.
 - **Sound** (Sean Kong): while Link is down to his last heart the music plays faster and higher, and the warning beep only sounds for the first three seconds.
+- **Testing** (Frank An): a test project, `3902 Project.Tests`, with about 1,460 automated tests (see Testing below).
+- **Code quality** (Frank An): the code was refactored to meet the limits in the instructor's code-quality slides (no class over 150 lines, no method over 25, fewer than 6 parameters, fewer than 3 levels of nesting) and the points from our code reviews and refactoring sheet, with the tests showing nothing the player sees changed. See [CodeAnalysis.md](CodeAnalysis.md).
 
 ## Building and running
 
@@ -244,17 +248,17 @@ These are deliberate, or left for later:
 | Folder | What's in it |
 |---|---|
 | `GameStates/` | `GameStateMachine` and one class per game state (playing, room transition, paused, item selection, game over, win) |
-| `Rooms/` | `Room` (a room and everything in it), `RoomManager` (every room, which one Link is in, and which room is through each door), `RoomLoader` (builds rooms from their files), `RoomLayout` (where the walls, floor tiles and door gaps are on screen) and `SideView` (walking and climbing in the underground passage) |
+| `Rooms/` | `Room` (a room and everything in it), with `RoomDoors` (its doors and shutters), `RoomAppearance` (the puffs of smoke its enemies appear from), `RoomDrops` (death puffs, drops and rewards), `HidingEnemies` (Wallmasters coming out) and `ClearSpotSearch` (clear floor for a drop); `RoomManager` (every room, which one Link is in, and which room is through each door) and `WarpTracker` (the stairs); `RoomLoader` (builds rooms from their files, with `RoomObjectKinds`, `TileGrid` and `RoomFileFields`); `RoomLayout` (where the walls, floor tiles and door gaps are on screen) and `SideView` (walking and climbing in the underground passage) |
 | `Levels/Dungeon1/` | One CSV file per room |
-| `Collisions/` | `CollisionManager`, and `MovementCollisions`, `CombatCollisions` and `PickupCollisions`, which it calls |
+| `Collisions/` | `CollisionManager`, and `MovementCollisions`, `CombatCollisions` and `PickupCollisions`, which it calls; `ObstacleGeometry` and `WayOutSearch` work out how to push something out of a wall or block |
 | `Colliders/` | `BoxCollider`, the hitbox that follows each object |
-| `Player/` | Link, his inventory, and his states in `Player/States/` (standing, walking, attacking, charging the sword, spinning, held by a Wallmaster, plus healthy and damaged) |
-| `Enemies/` | Every enemy, in `Wanderers/`, `Hoppers/`, `Bosses/` and `Traps/`; their shared base class `WanderingEnemy`, their health (`EnemyHealth`), death puff, and the puff of smoke they appear from (`SpawnCloud`); and their states in `Enemies/States/` |
+| `Player/` | Link, his inventory, `LinkItemUser` (the rules for using his items), and his states in `Player/States/` (standing, walking, attacking, charging the sword, spinning, held by a Wallmaster, plus healthy and damaged), which share the `LinkState` base class |
+| `Enemies/` | Every enemy, in `Wanderers/`, `Hoppers/`, `Bosses/` and `Traps/`; their base classes (`Enemy`, for every enemy; `DamageableEnemy`, for those that can be hurt; `WanderingEnemy`, for those that wander), their health (`EnemyHealth`), the death puff and the puff of smoke they appear from (`DeathPuff` and `SpawnCloud`, sharing `Puff`); and their states in `Enemies/States/` |
 | `Npcs/` | Characters that don't fight (the Old Man) |
 | `Items/` | Items Link can pick up, and `ItemDrops`, which picks what a dead enemy leaves |
 | `Environment/` | Blocks, tiles, doors and walls |
-| `Projectiles/` | The sword swing, the spin attack and the sword wave, arrows, boomerangs, bombs and fireballs; `ProjectileFactory`, which creates them; and `ProjectileManager`, which holds every one in the room whoever fired it |
-| `UI/` | The HUD, the inventory screen, `ItemIcons` (the item pictures both of them show), the QUIT button, and `TextRenderer`, which draws text from the NES font |
+| `Projectiles/` | The sword swing and the spin attack (sharing `SwordStroke`), the sword wave, arrows, boomerangs, bombs and fireballs; `ProjectileFactory`, which creates them; and `ProjectileManager`, which holds every one in the room whoever fired it |
+| `UI/` | The HUD, the inventory screen (`InventoryScreen`, with the highlighted item in `InventorySelection`), `SheetPixels` (the sheet-pixel maths both use), `ItemIcons` (the item pictures both of them show), the QUIT button, and `TextRenderer`, which draws text from the NES font |
 | `audio/` | `AudioManager`, which plays the music and sound effects |
 | `Sprites/` | The `Sprite` class and one sprite factory per kind of object |
 | `Commands/` | One command per action a key or mouse button can trigger |
@@ -262,7 +266,7 @@ These are deliberate, or left for later:
 | `Movement/` | Random wandering shared by enemies and the fairy |
 | `Interfaces/` | The interfaces everything above implements |
 
-`ContentNames.cs` names every sprite sheet and sound file, and `GameSettings.cs` holds the gameplay numbers more than one class uses. Numbers only one class uses are named constants in that class.
+`ContentNames.cs` names every sprite sheet and sound file, `GameSettings.cs` holds the gameplay numbers more than one class uses, and `GameRandom.cs` makes every random choice in the game (so the tests can make them repeatable). Numbers only one class uses are named constants in that class.
 
 **Design patterns:**
 - **State:** the game hands each frame to its current state (playing, paused, game over, ...), which switches to another when it should. Link, Gel, Zol, Keese, the Blade Trap and Aquamentus each hand their behaviour to a state object too. Link has two at once: what he's doing, and whether he's hurt.
@@ -282,11 +286,21 @@ What we looked into but haven't done:
 - **Fixing the differences above:** Aquamentus aiming at Link, and drops disappearing.
 - **A gamepad controller**, as another `IController`, so the game can be played with a controller as well as the keyboard.
 
+## Testing
+
+`3902 Project.Tests/` holds about 1,460 automated tests (xUnit). They run the real game without a window, sound or keyboard: a fake keyboard and mouse play it a frame at a time, every random choice comes from a fixed seed, and every sound the game asks for is written down. Run them with `dotnet test "3902 Project.slnx"`, or from Test Explorer in Visual Studio; they take a few seconds.
+
+- `Specs/` holds the tests, one folder per part of the game: `Rooms`, `Player`, `Items`, `Enemies`, `Projectiles`, `Collisions`, `States`, `Input`, `UI`, `Audio`, `Replays` and `Smoke`. They check what a player would see: where Link and the enemies are, hearts and counts, what is in each room, which state the game is in, which sounds play, and every room file's errors. Some record a whole run, frame by frame, as one fingerprint, so any change to what happens shows up.
+- `Support/` holds what the tests share: `TestGame` (starts and steps the game, and presses keys), builders that make rooms from room-file lines, and `Probe/`, the only place that reads the game's insides.
+
+We wrote the tests against the game as it was before the Sprint 5 refactor, then refactored, so the tests show the refactor didn't change the game. The tests for the two changes we did want (the NES item rules and the spin attack following Link) are marked with a `WillChange` trait.
+
 ## Tools and processes
 
 - **GitHub** for version control. The HUD and the inventory screen came in through pull requests (#4 and #5); most other changes were committed straight to `master`.
 - **GitHub Projects** for the task board and burndown chart in earlier sprints. We didn't keep a board in Sprint 4.
-- **.NET code analyzers (Roslyn)** with Microsoft's recommended rules. The build has 0 warnings; every warning the analyzers found, and how it was fixed or why it was suppressed, is in [CodeAnalysis.md](CodeAnalysis.md).
+- **Automated tests** (xUnit), in `3902 Project.Tests` (see Testing).
+- **.NET code analyzers (Roslyn)** with Microsoft's recommended rules, on the game and the tests. The build has 0 warnings; every warning the analyzers found, and how it was fixed or why it was suppressed, is in [CodeAnalysis.md](CodeAnalysis.md).
 - **Code reviews** for readability and maintainability, kept in the `CodeReviews/` folder.
 - **Sprint reflections:** [Sprint2Reflections.md](Sprint2Reflections.md), [Sprint3Reflections.md](Sprint3Reflections.md) and [Sprint4Reflections.md](Sprint4Reflections.md).
 
