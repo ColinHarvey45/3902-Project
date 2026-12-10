@@ -3,11 +3,12 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
 using Microsoft.Xna.Framework.Graphics;
 using CSE_3902_Project;
+using System;
 
 namespace Sprites
 {
     // Builds the sprites for the HUD: its frame and labels, the digits and hearts it counts with, and one
-    // room on the dungeon map. Also the pieces of the pause screen, which is drawn from the same sheet
+    // room on the dungeon map. Also the pieces of the inventory screen, which is drawn from the same sheet
     internal sealed class HudSpriteFactory
     {
         // The whole HUD frame, 256 x 56: its rupee, key and bomb pictures, the B and A boxes and "-LIFE-".
@@ -48,6 +49,7 @@ namespace Sprites
         private const int GlyphsTop = 117;
         private const int MultiplySignIndex = 0;
         private const int FirstDigitIndex = 1;
+        private const int LargestDigit = 9;
         private const int EmptyHeartIndex = 12;
         private const int FullHeartIndex = 14;
 
@@ -102,8 +104,14 @@ namespace Sprites
         // The X in "X14"
         public ISprite CreateMultiplySignSprite() => Glyph(MultiplySignIndex);
 
-        // digit is 0-9
-        public ISprite CreateDigitSprite(int digit) => Glyph(FirstDigitIndex + digit);
+        // digit is 0-9; the glyph after 9 is an A, so anything bigger is refused rather than drawn wrong
+        public ISprite CreateDigitSprite(int digit)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(digit);
+            ArgumentOutOfRangeException.ThrowIfGreaterThan(digit, LargestDigit);
+
+            return Glyph(FirstDigitIndex + digit);
+        }
 
         public ISprite CreateEmptyHeartSprite() => Glyph(EmptyHeartIndex);
         public ISprite CreateFullHeartSprite() => Glyph(FullHeartIndex);
