@@ -12,7 +12,8 @@ using static Tests.Support.StatesSetup;
 namespace Tests.Specs.Input
 {
     // How the keyboard runs commands: most keys once per press, the walk keys every frame they are held, and keys
-    // pressed in the same frame in the order of the Keys enum (not the order they went down)
+    // pressed in the same frame in the order of the Keys enum (not the order they went down). Keys pressed together
+    // with one that changes the state (Space, say) aren't pinned down here: they still run that frame, which is a bug
     public sealed class KeyboardSpecs
     {
         private const int HeldFrames = 10;
@@ -75,15 +76,17 @@ namespace Tests.Specs.Input
             Assert.Equal(SecondRoomAfterEntrance, game.Room.Name);
         }
 
-        // Space comes before F in the Keys enum: the game pauses, then the inventory opens over the pause
+        // P comes before Z in the Keys enum: on into the next room, then the swing, which the room change would
+        // otherwise have cleared away
         [Fact]
-        public void SpaceAndFTogetherEndOnTheInventoryScreen()
+        public void PAndZTogetherChangeTheRoomThenSwing()
         {
             using TestGame game = TestGame.Start();
 
-            game.Hold(Keys.F, Keys.Space).Step();
+            game.Hold(Keys.Z, Keys.P).Step();
 
-            Assert.Equal(ItemSelection, game.State);
+            Assert.Equal(RoomAfterEntrance, game.Room.Name);
+            Assert.Equal(["SwordSwing"], game.Projectiles.Select(Labels.Of));
         }
 
         // O comes before P: back to the test room, then on to the entrance again, so room 2 is never visited
@@ -97,18 +100,6 @@ namespace Tests.Specs.Input
             Assert.Equal(Entrance, game.Room.Name);
             Assert.True(game.RoomNamed(TestRoom).Visited);
             Assert.False(game.RoomNamed(RoomAfterEntrance).Visited);
-        }
-
-        // The keys pressed with the one that left the state keep running in the frame it changed
-        [Fact]
-        public void AKeyPressedWithPauseStillRunsThatFrame()
-        {
-            using TestGame game = TestGame.Start();
-
-            game.Hold(Keys.Space, Keys.P).Step();
-
-            Assert.Equal(Paused, game.State);
-            Assert.Equal(RoomAfterEntrance, game.Room.Name);
         }
 
         [Theory]

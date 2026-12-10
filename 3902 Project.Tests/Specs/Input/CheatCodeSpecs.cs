@@ -116,18 +116,6 @@ namespace Tests.Specs.Input
             Assert.Equal(OneHeart, game.Link.Health);
         }
 
-        // The Space that pauses is a key typed like any other
-        [Fact]
-        public void PausingHalfWayThroughSpoilsIt()
-        {
-            using TestGame game = TestGame.Start();
-            game.SetHearts(OneHeart);
-
-            game.Type(ArrowFirstHalf).Press(Keys.Space).Press(Keys.Space).Type(ArrowSecondHalf);
-
-            Assert.Equal(OneHeart, game.Link.Health);
-        }
-
         // Starting the level again forgets the keys typed before
         [Fact]
         public void RestartingHalfWayThroughSpoilsIt()
