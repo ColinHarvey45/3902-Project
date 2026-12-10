@@ -14,7 +14,8 @@ namespace Tests.Support
         private const int Rupees = 20;
 
         // A plain wall in every door gap, so nothing Link walks, fires or throws gets out through a gap
-        public static readonly string[] ClosedRoom = ["Door,Up,Wall", "Door,Down,Wall", "Door,Left,Wall", "Door,Right,Wall"];
+        public static readonly string[] ClosedRoom =
+            ["Door,Up,Wall", "Door,Down,Wall", "Door,Left,Wall", "Door,Right,Wall"];
 
         // Rows of square blocks above and below the floor's middle row (row 3), so an enemy put in it can only go
         // along it, and can't wander out of the way of what Link fires down it

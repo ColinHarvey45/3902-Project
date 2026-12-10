@@ -44,7 +44,8 @@ namespace Tests.Support
                 ?? throw new InvalidOperationException($"The {label} has no hitbox yet");
         }
 
-        // The hitboxes of everything flying with that label, in the order it was fired; a bomb has none until it goes off
+        // The hitboxes of everything flying with that label, in the order it was fired (a bomb has none until it goes
+        // off)
         public static IReadOnlyList<Rectangle> BoxesOf(this TestGame game, string label)
         {
             return game.Projectiles.Where(projectile => Labels.Of(projectile) == label && projectile.Collider != null)
@@ -55,6 +56,12 @@ namespace Tests.Support
         public static IReadOnlyList<string> ItemsLying(this TestGame game)
         {
             return game.Room.Items.Select(Labels.Of).ToList();
+        }
+
+        // The hitbox of the one item lying in Link's room
+        public static Rectangle ItemBox(this TestGame game)
+        {
+            return game.Room.Items.Single().Collider.GetCollider();
         }
 
         // The label of every enemy in Link's room that is still there (none while they are appearing)

@@ -90,6 +90,20 @@ namespace Tests.Specs.Player
             Assert.Equal(["SpinSwing", "SwordWave"], game.Flying());
         }
 
+        // He stops spinning during the frame's update, after the keys have been read
+        [Fact]
+        public void AnItemKeyPressedInTheFrameTheSpinEndsIsIgnored()
+        {
+            using TestGame game = PlayerKit.InClosedRoomWithKit();
+            Spin(game.PutLinkAt(LinkColumn, LinkRow)).Step(SpinFrames - 1);
+
+            game.Press(Keys.D1);
+            Assert.Equal(0, game.CountFlying("Arrow"));
+
+            game.Press(Keys.D1);
+            Assert.Equal(1, game.CountFlying("Arrow"));
+        }
+
         // Where the swing can't reach. The Stalfos is boxed in by blocks on its tile, so it can't wander into Link
         [Fact]
         public void TheSpinKillsAStalfosDiagonallyBesideLink()

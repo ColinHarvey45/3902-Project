@@ -56,8 +56,9 @@ namespace Tests.Specs.Player
 
             game.Hold(MoveKey(Way(walking))).Step(WalkFrames);
 
-            Vector2 expected = start + Unit(Way(walking)) * ForwardPastTheBlock + Unit(Way(slidesTo)) * SidestepDistance;
-            Assert.Equal(expected, game.Link.Position);
+            Vector2 forward = Unit(Way(walking)) * ForwardPastTheBlock;
+            Vector2 aside = Unit(Way(slidesTo)) * SidestepDistance;
+            Assert.Equal(start + forward + aside, game.Link.Position);
         }
 
         [Theory]

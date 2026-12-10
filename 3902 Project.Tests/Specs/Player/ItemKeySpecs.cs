@@ -1,3 +1,4 @@
+using System;
 using Audio;
 using Microsoft.Xna.Framework.Input;
 using Player;
@@ -16,17 +17,23 @@ namespace Tests.Specs.Player
         // Each key, what it sends flying, and the sound it makes
         public static TheoryData<Keys, string, string> NumberKeys { get; } = new()
         {
-            { Keys.D1, "Arrow", nameof(Sound.ArrowBoomerang) }, { Keys.NumPad1, "Arrow", nameof(Sound.ArrowBoomerang) },
-            { Keys.D2, "Boomerang", nameof(Sound.ArrowBoomerang) }, { Keys.NumPad2, "Boomerang", nameof(Sound.ArrowBoomerang) },
-            { Keys.D3, "Bomb", nameof(Sound.BombDrop) }, { Keys.NumPad3, "Bomb", nameof(Sound.BombDrop) }
+            { Keys.D1, "Arrow", nameof(Sound.ArrowBoomerang) },
+            { Keys.NumPad1, "Arrow", nameof(Sound.ArrowBoomerang) },
+            { Keys.D2, "Boomerang", nameof(Sound.ArrowBoomerang) },
+            { Keys.NumPad2, "Boomerang", nameof(Sound.ArrowBoomerang) },
+            { Keys.D3, "Bomb", nameof(Sound.BombDrop) },
+            { Keys.NumPad3, "Bomb", nameof(Sound.BombDrop) }
         };
 
         // The key, the item in the B slot, and what it sends flying
         public static TheoryData<Keys, string, string> BSlotKeys { get; } = new()
         {
-            { Keys.X, nameof(SecondaryItem.Arrow), "Arrow" }, { Keys.B, nameof(SecondaryItem.Arrow), "Arrow" },
-            { Keys.X, nameof(SecondaryItem.Boomerang), "Boomerang" }, { Keys.B, nameof(SecondaryItem.Boomerang), "Boomerang" },
-            { Keys.X, nameof(SecondaryItem.Bomb), "Bomb" }, { Keys.B, nameof(SecondaryItem.Bomb), "Bomb" }
+            { Keys.X, nameof(SecondaryItem.Arrow), "Arrow" },
+            { Keys.B, nameof(SecondaryItem.Arrow), "Arrow" },
+            { Keys.X, nameof(SecondaryItem.Boomerang), "Boomerang" },
+            { Keys.B, nameof(SecondaryItem.Boomerang), "Boomerang" },
+            { Keys.X, nameof(SecondaryItem.Bomb), "Bomb" },
+            { Keys.B, nameof(SecondaryItem.Bomb), "Bomb" }
         };
 
         public static TheoryData<Keys> ItemKeys { get; } = new() { Keys.D1, Keys.D2, Keys.D3 };
@@ -44,7 +51,7 @@ namespace Tests.Specs.Player
             game.Press(key);
 
             Assert.Equal([flying], game.Flying());
-            Assert.Equal(1, game.Sounds.CountPlayedSince(mark, System.Enum.Parse<Sound>(sound)));
+            Assert.Equal(1, game.Sounds.CountPlayedSince(mark, Enum.Parse<Sound>(sound)));
         }
 
         [Theory]
@@ -52,7 +59,7 @@ namespace Tests.Specs.Player
         public void XAndBUseTheItemInTheBSlot(Keys key, string equipped, string flying)
         {
             using TestGame game = PlayerKit.InClosedRoomWithKit();
-            game.PutLinkAt(LinkColumn, LinkRow).Equip(System.Enum.Parse<SecondaryItem>(equipped));
+            game.PutLinkAt(LinkColumn, LinkRow).Equip(Enum.Parse<SecondaryItem>(equipped));
 
             game.Press(key);
 

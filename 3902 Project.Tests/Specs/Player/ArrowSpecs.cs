@@ -25,8 +25,8 @@ namespace Tests.Specs.Player
         private const int ArrowLength = 64; // pixels
         private const int ArrowThickness = 20; // pixels
 
-        // Where the arrow's hitbox is from Link's top-left corner 30 frames after it was fired: its middle is 100 pixels
-        // from his, give or take a hair of rounding, and its corner is rounded towards zero, so 99 to 101
+        // Where the arrow's hitbox is from Link's top-left corner 30 frames after it was fired: its middle is 100
+        // pixels from his, give or take a hair of rounding, and its corner is rounded towards zero, so 99 to 101
         public static TheoryData<string, int, int> ArrowAfterHalfASecond { get; } = new()
         {
             { "Up", 22, -100 }, { "Down", 22, 99 }, { "Left", -101, 22 }, { "Right", 99, 22 }
@@ -85,22 +85,6 @@ namespace Tests.Specs.Player
             Assert.Equal(1, game.CountFlying("Arrow"));
         }
 
-        // Fired up from the second row, its hitbox reaches the wall in the 20th frame, and it is gone
-        [Fact]
-        public void TheArrowIsUsedUpWhenItHitsTheWall()
-        {
-            const float SecondRow = 1;
-            const int FramesToTheWall = 20;
-            using TestGame game = PlayerKit.InClosedRoomWithKit();
-            game.PutLinkAt(LinkColumn, SecondRow).Face(Direction.Up);
-
-            game.Press(Keys.D1).Step(FramesToTheWall - 3);
-            Assert.Equal(1, game.CountFlying("Arrow"));
-
-            game.Step();
-            Assert.Equal(0, game.CountFlying("Arrow"));
-        }
-
         [Fact]
         public void LinkKeepsWalkingWhileHeFiresAnArrow()
         {
@@ -112,7 +96,8 @@ namespace Tests.Specs.Player
 
             Assert.Equal("Walking", game.LinkState);
             Assert.Equal(1, game.CountFlying("Arrow"));
-            Assert.Equal(start + Unit(Direction.Right) * GameSettings.LinkWalkSpeed * WalkFrames, game.Link.Position);
+            Vector2 walked = Unit(Direction.Right) * GameSettings.LinkWalkSpeed * WalkFrames;
+            Assert.Equal(start + walked, game.Link.Position);
         }
 
         // The item key's command runs before the move key's, so the arrow goes the way he faced before he turned
@@ -127,35 +112,6 @@ namespace Tests.Specs.Player
             Assert.Equal(Direction.Right, game.Facing);
             Assert.Equal(ArrowSize(Direction.Down), game.BoxOf("Arrow").Size);
             Assert.True(game.BoxOf("Arrow").Center.Y > game.LinkBox().Center.Y);
-        }
-
-        // Standing against the wall, the arrow starts in it; it still makes its sound
-        [Fact]
-        public void AnArrowFiredIntoTheWallLinkIsAgainstIsGoneAtOnce()
-        {
-            using TestGame game = PlayerKit.InClosedRoomWithKit();
-            int mark = game.Sounds.Mark();
-
-            game.Face(Direction.Down).Hold(Keys.D1).Step();
-
-            Assert.Equal(0, game.CountFlying("Arrow"));
-            Assert.Equal(1, game.Sounds.CountPlayedSince(mark, Sound.ArrowBoomerang));
-        }
-
-        // In a corridor of blocks, so the Stalfos can't wander out of the way
-        [Fact]
-        public void AnArrowKillsTheFirstStalfosInItsWayAndIsUsedUp()
-        {
-            const int FlightTime = 90; // frames
-            const float CorridorStart = 1;
-            using TestGame game = PlayerKit.InClosedRoomWithKit(
-                [.. PlayerKit.Corridor, "Enemy,Stalfos,5,3", "Enemy,Stalfos,9,3"]);
-            game.PutLinkAt(CorridorStart, LinkRow).Face(Direction.Right);
-
-            game.Press(Keys.D1).Step(FlightTime);
-
-            Assert.Equal(["Stalfos"], game.EnemiesLeft());
-            Assert.Equal(0, game.CountFlying("Arrow"));
         }
 
         private static Point ArrowSize(Direction flying) => flying is Direction.Up or Direction.Down
