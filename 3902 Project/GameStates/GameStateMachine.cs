@@ -54,7 +54,7 @@ namespace GameStates
 
             playing = new PlayingState(this, window);
             paused = new PausedState(this);
-            itemSelection = new ItemSelectionState(this, new PauseScreen(Link, Rooms, Hud));
+            itemSelection = new ItemSelectionState(this);
 
             ChangeTo(playing);
 

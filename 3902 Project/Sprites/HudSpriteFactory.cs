@@ -21,7 +21,7 @@ namespace Sprites
         // One room on the dungeon map: a blue block 7 x 3 (the map leaves a 1 pixel gap around each)
         private static readonly Rectangle MapRoomSource = new(663, 108, 7, 3);
 
-        // The pause screen's two panels, each 256 x 88: the items Link can use (with boxes for the equipped item
+        // The inventory screen's two panels, each 256 x 88: the items Link can use (with boxes for the equipped item
         // and the others, and stand-in holes where the pictures go), and the dungeon map (an orange sheet of
         // paper with a checkerboard where the rooms go, and the labels for the map and compass)
         private static readonly Rectangle InventoryPanelSource = new(1, 11, 256, 88);
@@ -87,7 +87,7 @@ namespace Sprites
             return Still(new Rectangle(corner.X, corner.Y, CursorCornerSize, CursorCornerSize));
         }
 
-        // A room on the pause screen's map, with a gap in its rim for each side that has a doorway
+        // A room on the inventory screen's map, with a gap in its rim for each side that has a doorway
         // The sheet has one tile for each set of gaps, in order of up + down + left + right counted as a binary number
         private const int UpGap = 8;
         private const int DownGap = 4;

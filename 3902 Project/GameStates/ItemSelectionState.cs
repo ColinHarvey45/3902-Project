@@ -13,27 +13,29 @@ namespace GameStates
     // move the highlight, G equips the highlighted item, and the inventory key goes back to playing
     internal sealed class ItemSelectionState : IGameState
     {
-        private readonly PauseScreen pauseScreen;
+        private readonly InventorySelection selection;
+        private readonly InventoryScreen screen;
         private readonly KeyboardController keyboard = new();
         private readonly QuitButton quitButton;
 
-        public ItemSelectionState(GameStateMachine game, PauseScreen pauseScreen)
+        public ItemSelectionState(GameStateMachine game)
         {
-            this.pauseScreen = pauseScreen;
+            selection = new InventorySelection(game.Link);
+            screen = new InventoryScreen(game.Link, game.Rooms, game.Hud, selection);
             quitButton = new QuitButton(game.Text, game.Quit);
 
             keyboard.RegisterCommand(Keys.F, new ResumeCommand(game));
-            keyboard.RegisterCommand(Keys.Up, new PauseMoveSelectionCommand(pauseScreen, Direction.Up));
-            keyboard.RegisterCommand(Keys.Down, new PauseMoveSelectionCommand(pauseScreen, Direction.Down));
-            keyboard.RegisterCommand(Keys.Left, new PauseMoveSelectionCommand(pauseScreen, Direction.Left));
-            keyboard.RegisterCommand(Keys.Right, new PauseMoveSelectionCommand(pauseScreen, Direction.Right));
-            keyboard.RegisterCommand(Keys.G, new PauseEquipItemCommand(pauseScreen));
+            keyboard.RegisterCommand(Keys.Up, new InventoryMoveSelectionCommand(selection, Direction.Up));
+            keyboard.RegisterCommand(Keys.Down, new InventoryMoveSelectionCommand(selection, Direction.Down));
+            keyboard.RegisterCommand(Keys.Left, new InventoryMoveSelectionCommand(selection, Direction.Left));
+            keyboard.RegisterCommand(Keys.Right, new InventoryMoveSelectionCommand(selection, Direction.Right));
+            keyboard.RegisterCommand(Keys.G, new InventoryEquipItemCommand(selection));
         }
 
         // The highlight starts on the item Link has equipped
         public void Enter()
         {
-            pauseScreen.Open();
+            selection.Open();
             keyboard.IgnoreHeldInput();
             quitButton.IgnoreHeldInput();
         }
@@ -46,7 +48,7 @@ namespace GameStates
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            pauseScreen.Draw(spriteBatch);
+            screen.Draw(spriteBatch);
             quitButton.Draw(spriteBatch);
         }
     }

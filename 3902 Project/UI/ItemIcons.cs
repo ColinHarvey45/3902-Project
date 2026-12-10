@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace UI
 {
-    // The pictures of the items Link can use, for the HUD's B slot and the pause screen's boxes. The boomerang
+    // The pictures of the items Link can use, for the HUD's B slot and the inventory screen's boxes. The boomerang
     // is the blue magic one once Link has found it
     internal sealed class ItemIcons
     {
