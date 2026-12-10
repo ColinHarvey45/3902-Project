@@ -49,12 +49,20 @@ namespace Tests.Support
         }
 
         // The middle of the spot nearest to middle where something size big lies wholly on clear floor
-        public static Vector2 ClearSpotNear(Room room, Vector2 middle, Point size) => room.NearestClearSpot(middle, size);
+        public static Vector2 ClearSpotNear(Room room, Vector2 middle, Point size)
+        {
+            return room.NearestClearSpot(middle, size);
+        }
 
         // The solid parts of the room's walls, and the strips just outside the room
         public static IReadOnlyList<Rectangle> Walls(Room room) => room.Walls;
 
-        // The side of box facing that way, e.g. its top for Up: to check Link is pressed against a wall or door
+        // The edge of the floor on that side, and the side of Link's hitbox facing that way: the two are the same
+        // when he is pressed against that wall, or the door in it
+        public static int FloorEdge(Direction side) => Edge(RoomLayout.FloorBounds, side);
+        public static int LinkEdge(TestGame game, Direction side) => Edge(game.Link.Collider.GetCollider(), side);
+
+        // The side of box facing that way, e.g. its top for Up
         public static int Edge(Rectangle box, Direction side)
         {
             return side switch

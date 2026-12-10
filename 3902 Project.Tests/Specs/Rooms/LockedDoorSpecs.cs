@@ -23,12 +23,18 @@ namespace Tests.Specs.Rooms
         // Every keyhole door in the dungeon, from both sides: the room, the wall, and the room beyond
         public static TheoryData<string, string, string> KeyholeDoors { get; } = new()
         {
-            { "Room01_Entrance", "Up", "Room04_StalfosNorth" }, { "Room04_StalfosNorth", "Down", "Room01_Entrance" },
-            { "Room06_KeeseNorthWest", "Up", "Room08_MovableBlock" }, { "Room08_MovableBlock", "Down", "Room06_KeeseNorthWest" },
-            { "Room10_Map", "Right", "Room11_Boomerang" }, { "Room11_Boomerang", "Left", "Room10_Map" },
-            { "Room12_Wallmasters", "Up", "Room17_Aquamentus" }, { "Room17_Aquamentus", "Down", "Room12_Wallmasters" },
-            { "Room13_WaterMaze", "Up", "Room14_GoriyaKey" }, { "Room14_GoriyaKey", "Down", "Room13_WaterMaze" },
-            { "Room14_GoriyaKey", "Left", "Room15_BladeTraps" }, { "Room15_BladeTraps", "Right", "Room14_GoriyaKey" }
+            { "Room01_Entrance", "Up", "Room04_StalfosNorth" },
+            { "Room04_StalfosNorth", "Down", "Room01_Entrance" },
+            { "Room06_KeeseNorthWest", "Up", "Room08_MovableBlock" },
+            { "Room08_MovableBlock", "Down", "Room06_KeeseNorthWest" },
+            { "Room10_Map", "Right", "Room11_Boomerang" },
+            { "Room11_Boomerang", "Left", "Room10_Map" },
+            { "Room12_Wallmasters", "Up", "Room17_Aquamentus" },
+            { "Room17_Aquamentus", "Down", "Room12_Wallmasters" },
+            { "Room13_WaterMaze", "Up", "Room14_GoriyaKey" },
+            { "Room14_GoriyaKey", "Down", "Room13_WaterMaze" },
+            { "Room14_GoriyaKey", "Left", "Room15_BladeTraps" },
+            { "Room15_BladeTraps", "Right", "Room14_GoriyaKey" }
         };
 
         [Theory]
@@ -41,7 +47,7 @@ namespace Tests.Specs.Rooms
             game.JumpTo(room).WalkInto(side, FramesWalkingIntoIt);
 
             Assert.Equal(room, game.Room.Name);
-            Assert.Equal(RoomsView.Edge(RoomLayout.FloorBounds, side), RoomsView.Edge(game.Link.Collider.GetCollider(), side));
+            Assert.Equal(RoomsView.FloorEdge(side), RoomsView.LinkEdge(game, side));
             Assert.False(RoomsView.DoorIsOpen(game.Room, side));
             Assert.False(RoomsView.DoorIsOpen(game.RoomNamed(beyond), side.Opposite()));
             Assert.False(game.Sounds.Played(Sound.DoorUnlock));

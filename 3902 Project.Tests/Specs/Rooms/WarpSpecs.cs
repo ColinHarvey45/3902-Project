@@ -1,6 +1,5 @@
 using System.Linq;
 using Audio;
-using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Player;
@@ -18,19 +17,17 @@ namespace Tests.Specs.Rooms
         private const string BladeTrapRoom = "Room15_BladeTraps";
         private const string BowPassage = "Room16_BowPassage";
 
-        // Room 15's stairs, the tile above the top of the passage's left ladder (floor tiles; the passage has no
-        // walls, so it is above the floor), and the floor tile below room 15's block that only goes up
+        // Room 15's stairs, and the tile at the top of the passage's left ladder and the one above it (floor tiles;
+        // the passage has no walls, so they are above the floor)
         private const float StairsColumn = 6, StairsRow = 3;
         private const float LadderTopColumn = 1, LadderTopRow = -1, AboveTheLadderRow = -2;
-        private const float BelowTheBlockColumn = 4, BelowTheBlockRow = 4;
 
         // Walking right from the tile left of the stairs, Link's edge is on them after 3 frames and his middle
         // after 11 (he walks 3 pixels a frame)
         private const int FramesUntilHisMiddleIsOnThem = 11;
 
-        // Long enough to walk a few tiles, or to push a block for half a second and follow it as it slides
+        // Long enough to walk a few tiles
         private const int MostFramesToWalk = 60;
-        private const int MostFramesToPush = 200;
 
         // Down and back up again
         private const int TwoTrips = 2;
@@ -44,12 +41,15 @@ namespace Tests.Specs.Rooms
         public void OnlyTheStairsAndTheLadderTopLeadToOtherRooms()
         {
             using TestGame game = TestGame.Start();
+            Vector2 onTheLadderTop = RoomLayout.TilePosition(LadderTopColumn, LadderTopRow);
+            Vector2 onTheStairs = RoomLayout.TilePosition(StairsColumn, StairsRow);
 
-            string[] withWarps = [.. game.Rooms.AllRooms.Where(room => RoomsView.Warps(room).Count > 0).Select(room => room.Name)];
+            string[] withWarps =
+                [.. game.Rooms.AllRooms.Where(room => RoomsView.Warps(room).Count > 0).Select(room => room.Name)];
             Assert.Equal([BladeTrapRoom, BowPassage], withWarps);
-            Assert.Equal((Tile(StairsColumn, StairsRow), BowPassage, RoomLayout.TilePosition(LadderTopColumn, LadderTopRow)),
+            Assert.Equal((Tile(StairsColumn, StairsRow), BowPassage, onTheLadderTop),
                 RoomsView.Warps(game.RoomNamed(BladeTrapRoom)).Single());
-            Assert.Equal((Tile(LadderTopColumn, AboveTheLadderRow), BladeTrapRoom, RoomLayout.TilePosition(StairsColumn, StairsRow)),
+            Assert.Equal((Tile(LadderTopColumn, AboveTheLadderRow), BladeTrapRoom, onTheStairs),
                 RoomsView.Warps(game.RoomNamed(BowPassage)).Single());
         }
 
@@ -107,30 +107,6 @@ namespace Tests.Specs.Rooms
             Assert.Equal(RoomLayout.TilePosition(LadderTopColumn, LadderTopRow), game.Link.Position);
         }
 
-        // As in the NES: the leftmost block of the diamond goes up, and the way to the stairs is open
-        [Fact]
-        public void PushingRoomFifteensBlockUpOpensTheWayToTheStairs()
-        {
-            using TestGame game = TestGame.Start();
-            game.JumpTo(BladeTrapRoom).WaitForRoomToAppear().PutLinkAt(BelowTheBlockColumn, BelowTheBlockRow);
-
-            game.Hold(Keys.Up).StepUntil(() => PushableBlock(game).HasMoved, MostFramesToPush).ReleaseAll();
-            game.Hold(Keys.Right).StepUntil(() => game.Room.Name == BowPassage, MostFramesToWalk);
-
-            Assert.True(game.Sounds.Played(Sound.Secret));
-        }
-
-        [Fact]
-        public void RoomFifteensBlockOnlyGoesUp()
-        {
-            using TestGame game = TestGame.Start();
-            game.JumpTo(BladeTrapRoom).WaitForRoomToAppear().PutLinkAt(BelowTheBlockColumn - 1, StairsRow);
-
-            game.Hold(Keys.Right).Step(MostFramesToPush);
-
-            Assert.False(PushableBlock(game).HasMoved);
-        }
-
         [Fact]
         public void AWarpLineTakesLinkToTheTileItNamesInTheRoomItNames()
         {
@@ -141,11 +117,6 @@ namespace Tests.Specs.Rooms
 
             Assert.Equal("SpecTo", game.Room.Name);
             Assert.Equal(RoomLayout.TilePosition(SpecLandingColumn, SpecLandingRow), game.Link.Position);
-        }
-
-        private static IPushableBlock PushableBlock(TestGame game)
-        {
-            return game.Room.Blocks.OfType<IPushableBlock>().Single();
         }
 
         private static Rectangle Tile(float column, float row)

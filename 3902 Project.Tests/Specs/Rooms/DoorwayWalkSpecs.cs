@@ -33,14 +33,22 @@ namespace Tests.Specs.Rooms
         // in by them (each opens to let him through): the room, the wall, and the room beyond
         public static TheoryData<string, string, string> OpenDoorways { get; } = new()
         {
-            { "Room01_Entrance", "Left", "Room02_KeeseWest" }, { "Room02_KeeseWest", "Right", "Room01_Entrance" },
-            { "Room01_Entrance", "Right", "Room03_StalfosEast" }, { "Room03_StalfosEast", "Left", "Room01_Entrance" },
-            { "Room04_StalfosNorth", "Up", "Room05_StalfosKey" }, { "Room05_StalfosKey", "Down", "Room04_StalfosNorth" },
-            { "Room05_StalfosKey", "Right", "Room07_Compass" }, { "Room07_Compass", "Left", "Room05_StalfosKey" },
-            { "Room08_MovableBlock", "Right", "Room10_Map" }, { "Room10_Map", "Left", "Room08_MovableBlock" },
-            { "Room10_Map", "Up", "Room13_WaterMaze" }, { "Room13_WaterMaze", "Down", "Room10_Map" },
-            { "Room11_Boomerang", "Right", "Room12_Wallmasters" }, { "Room12_Wallmasters", "Left", "Room11_Boomerang" },
-            { "Room05_StalfosKey", "Left", "Room06_KeeseNorthWest" }, { "Room09_OldMan", "Right", "Room08_MovableBlock" },
+            { "Room01_Entrance", "Left", "Room02_KeeseWest" },
+            { "Room02_KeeseWest", "Right", "Room01_Entrance" },
+            { "Room01_Entrance", "Right", "Room03_StalfosEast" },
+            { "Room03_StalfosEast", "Left", "Room01_Entrance" },
+            { "Room04_StalfosNorth", "Up", "Room05_StalfosKey" },
+            { "Room05_StalfosKey", "Down", "Room04_StalfosNorth" },
+            { "Room05_StalfosKey", "Right", "Room07_Compass" },
+            { "Room07_Compass", "Left", "Room05_StalfosKey" },
+            { "Room08_MovableBlock", "Right", "Room10_Map" },
+            { "Room10_Map", "Left", "Room08_MovableBlock" },
+            { "Room10_Map", "Up", "Room13_WaterMaze" },
+            { "Room13_WaterMaze", "Down", "Room10_Map" },
+            { "Room11_Boomerang", "Right", "Room12_Wallmasters" },
+            { "Room12_Wallmasters", "Left", "Room11_Boomerang" },
+            { "Room05_StalfosKey", "Left", "Room06_KeeseNorthWest" },
+            { "Room09_OldMan", "Right", "Room08_MovableBlock" },
             { "Room18_Triforce", "Left", "Room17_Aquamentus" }
         };
 
@@ -90,7 +98,8 @@ namespace Tests.Specs.Rooms
         [Fact]
         public void ARoomPutBelowTheEntranceOnTheMapIsWhereItsBottomDoorwayLeads()
         {
-            using TestGame game = TestGame.WithRooms(TestGame.DefaultSeed, new SpecRoom(SpecBelow, RoomBelowTheEntrance));
+            using TestGame game =
+                TestGame.WithRooms(TestGame.DefaultSeed, new SpecRoom(SpecBelow, RoomBelowTheEntrance));
 
             game.WalkOutThrough(Direction.Down);
 

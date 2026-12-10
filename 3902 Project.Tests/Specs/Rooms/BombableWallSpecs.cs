@@ -24,9 +24,12 @@ namespace Tests.Specs.Rooms
         // Every cracked wall in the dungeon, from both sides: the room, the wall, and the room beyond
         public static TheoryData<string, string, string> CrackedWalls { get; } = new()
         {
-            { "Room05_StalfosKey", "Up", "Room10_Map" }, { "Room10_Map", "Down", "Room05_StalfosKey" },
-            { "Room07_Compass", "Up", "Room11_Boomerang" }, { "Room11_Boomerang", "Down", "Room07_Compass" },
-            { "Room03_StalfosEast", "Right", "Room19_BlueGoriyas" }, { "Room19_BlueGoriyas", "Left", "Room03_StalfosEast" }
+            { "Room05_StalfosKey", "Up", "Room10_Map" },
+            { "Room10_Map", "Down", "Room05_StalfosKey" },
+            { "Room07_Compass", "Up", "Room11_Boomerang" },
+            { "Room11_Boomerang", "Down", "Room07_Compass" },
+            { "Room03_StalfosEast", "Right", "Room19_BlueGoriyas" },
+            { "Room19_BlueGoriyas", "Left", "Room03_StalfosEast" }
         };
 
         [Theory]
@@ -39,7 +42,7 @@ namespace Tests.Specs.Rooms
             game.JumpTo(room).WalkInto(side, FramesWalkingIntoIt);
 
             Assert.Equal(room, game.Room.Name);
-            Assert.Equal(RoomsView.Edge(RoomLayout.FloorBounds, side), RoomsView.Edge(game.Link.Collider.GetCollider(), side));
+            Assert.Equal(RoomsView.FloorEdge(side), RoomsView.LinkEdge(game, side));
             Assert.False(RoomsView.DoorIsOpen(game.Room, side));
             Assert.False(RoomsView.HasDoorway(game.Room, side));
             Assert.False(RoomsView.HasDoorway(game.RoomNamed(beyond), side.Opposite()));
