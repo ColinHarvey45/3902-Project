@@ -1,0 +1,138 @@
+using System;
+using Microsoft.Xna.Framework.Input;
+using Player;
+using Tests.Support;
+using Tests.Support.Probe;
+using Xunit;
+
+namespace Tests.Specs.States
+{
+    // On the inventory screen (F) the arrow keys move the cursor over Link's items, boomerang, bombs and bow from
+    // left to right, wrapping round at both ends, and G puts the one under it in his B slot. All three are listed
+    // whether he has found them or not, which is to change (see the WillChange trait)
+    public sealed class InventoryCursorSpecs
+    {
+        private const string NesItemRules = "NesItemRules";
+
+        // The item in the B slot, the arrow key pressed once on the screen, and the item G then equips
+        public static TheoryData<string, Keys, string> OneStep { get; } = new()
+        {
+            { "Bomb", Keys.Right, "Arrow" },
+            { "Bomb", Keys.Down, "Arrow" },
+            { "Bomb", Keys.Left, "Boomerang" },
+            { "Bomb", Keys.Up, "Boomerang" },
+            { "Arrow", Keys.Left, "Bomb" },
+            { "Boomerang", Keys.Right, "Bomb" },
+            { "Arrow", Keys.Right, "Boomerang" },
+            { "Arrow", Keys.Down, "Boomerang" },
+            { "Boomerang", Keys.Left, "Arrow" },
+            { "Boomerang", Keys.Up, "Arrow" }
+        };
+
+        public static TheoryData<string> Items { get; } = new() { "Arrow", "Boomerang", "Bomb" };
+
+        [Theory]
+        [MemberData(nameof(OneStep))]
+        [Trait("WillChange", NesItemRules)]
+        public void AnArrowKeyMovesTheCursorOneItemAndWrapsRound(string equipped, Keys key, string chosen)
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(Enum.Parse<SecondaryItem>(equipped));
+
+            game.Press(Keys.F).Press(key).Press(Keys.G);
+
+            Assert.Equal(Enum.Parse<SecondaryItem>(chosen), game.Link.EquippedItem);
+        }
+
+        // G straight away equips what is already equipped
+        [Theory]
+        [MemberData(nameof(Items))]
+        [Trait("WillChange", NesItemRules)]
+        public void TheCursorStartsOnTheEquippedItem(string equipped)
+        {
+            using TestGame game = TestGame.Start();
+            SecondaryItem item = Enum.Parse<SecondaryItem>(equipped);
+            game.Equip(item);
+
+            game.Press(Keys.F).Press(Keys.G);
+
+            Assert.Equal(item, game.Link.EquippedItem);
+        }
+
+        [Fact]
+        [Trait("WillChange", NesItemRules)]
+        public void ThreeStepsTheSameWayComeBackRound()
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(SecondaryItem.Arrow);
+
+            game.Press(Keys.F).Type(Keys.Right, Keys.Right, Keys.Right).Press(Keys.G);
+
+            Assert.Equal(SecondaryItem.Arrow, game.Link.EquippedItem);
+        }
+
+        [Fact]
+        [Trait("WillChange", NesItemRules)]
+        public void MovingTheCursorWithoutGLeavesTheBSlotAlone()
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(SecondaryItem.Bomb);
+
+            game.Press(Keys.F).Press(Keys.Right).Press(Keys.F);
+
+            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+        }
+
+        // Each time the screen opens, the cursor goes back to the equipped item, wherever it was left
+        [Fact]
+        [Trait("WillChange", NesItemRules)]
+        public void ReopeningTheScreenPutsTheCursorBackOnTheEquippedItem()
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(SecondaryItem.Bomb);
+
+            game.Press(Keys.F).Press(Keys.Right).Press(Keys.F).Press(Keys.F).Press(Keys.G);
+
+            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+        }
+
+        // Only the arrow keys move it, not W A S D
+        [Fact]
+        [Trait("WillChange", NesItemRules)]
+        public void WasdDoesNotMoveTheCursor()
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(SecondaryItem.Bomb);
+
+            game.Press(Keys.F).Type(Keys.W, Keys.A, Keys.S, Keys.D).Press(Keys.G);
+
+            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+        }
+
+        // Link walking up as F is pressed: the up key, still down, doesn't move the cursor when the screen opens
+        [Fact]
+        [Trait("WillChange", NesItemRules)]
+        public void AnArrowKeyAlreadyHeldWhenTheScreenOpensDoesNotMoveTheCursor()
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(SecondaryItem.Bomb);
+
+            game.Hold(Keys.Up).Step().Press(Keys.F).Release(Keys.Up).Press(Keys.G);
+
+            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+        }
+
+        // The B key (X) then uses the item chosen on the screen
+        [Fact]
+        [Trait("WillChange", NesItemRules)]
+        public void TheChosenItemIsTheOneTheBKeyUses()
+        {
+            using TestGame game = TestGame.Start();
+            game.Equip(SecondaryItem.Bomb);
+
+            game.Press(Keys.F).Press(Keys.Right).Press(Keys.G).Press(Keys.F).Hold(Keys.X).Step();
+
+            Assert.Contains(game.Projectiles, projectile => Labels.Of(projectile) == "Arrow");
+        }
+    }
+}
