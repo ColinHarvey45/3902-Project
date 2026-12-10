@@ -11,14 +11,13 @@ namespace Environment
     internal abstract class Door(Direction side, DoorSprites look)
         : Block(RoomLayout.DoorPosition(side), look.Whole, RoomLayout.DoorSize), IDoor
     {
-        private readonly Vector2 position = RoomLayout.DoorPosition(side);
         private ISprite arch = look.Arch;
 
         protected Direction Side { get; } = side;
 
         public void DrawArch(SpriteBatch spriteBatch)
         {
-            arch.Draw(spriteBatch, position);
+            arch.Draw(spriteBatch, Position);
         }
 
         // A door that opens changes how it looks

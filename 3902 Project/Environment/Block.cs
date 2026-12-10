@@ -10,8 +10,10 @@ namespace Environment
     // size is how wide and tall it is in pixels: one tile, or two for the door pieces that fill a gap in a wall
     internal abstract class Block(Vector2 position, ISprite sprite, int size = RoomLayout.TileSize) : IBlock
     {
-        // Blocks never move, so the hitbox is set once, covering the block where it is drawn
+        // Covering the block where it is drawn; only a pushable block ever moves it
         public ICollider Collider { get; } = new BoxCollider(new Rectangle((int)position.X, (int)position.Y, size, size));
+
+        protected Vector2 Position { get; set; } = position;
 
         // What it looks like; a door that opens changes it
         protected ISprite Sprite { get; set; } = sprite;
@@ -29,7 +31,7 @@ namespace Environment
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            Sprite.Draw(spriteBatch, position);
+            Sprite.Draw(spriteBatch, Position);
         }
 
     }
