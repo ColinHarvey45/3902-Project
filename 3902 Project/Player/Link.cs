@@ -10,8 +10,8 @@ using CSE_3902_Project;
 
 namespace Player
 {
-    // Link's own data (where he is, which way he faces, the boomerang he has out). What he does with
-    // input is decided by his current State, and whether he is hurt by his HealthState
+    // Link's own data (where he is, which way he faces, his hearts). What he does with input is decided by his
+    // current State, whether he is hurt by his HealthState, and the rules for his items by LinkItemUser
     internal sealed class Link : IPlayer, IBoomerangThrower
     {
         private const float MoveSpeed = GameSettings.LinkWalkSpeed;
