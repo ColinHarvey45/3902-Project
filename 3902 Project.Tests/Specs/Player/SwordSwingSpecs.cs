@@ -24,6 +24,7 @@ namespace Tests.Specs.Player
 
         public static TheoryData<Keys> SwordKeys { get; } = new() { Keys.Z, Keys.N };
         public static TheoryData<string> Ways { get; } = new() { "Up", "Down", "Left", "Right" };
+        public static TheoryData<Keys> ItemKeys { get; } = new() { Keys.D1, Keys.D2, Keys.D3, Keys.X };
 
         [Theory]
         [MemberData(nameof(SwordKeys))]
@@ -96,6 +97,21 @@ namespace Tests.Specs.Player
             game.Step();
             Assert.Equal("Walking", game.LinkState);
             Assert.NotEqual(start, game.Link.Position);
+        }
+
+        [Theory]
+        [MemberData(nameof(ItemKeys))]
+        public void TheItemKeysDoNothingDuringTheSwing(Keys key)
+        {
+            using TestGame game = PlayerKit.InClosedRoomWithKit();
+            game.PutLinkAt(MiddleColumn, MiddleRow).Equip(SecondaryItem.Bomb);
+            int mark = game.Sounds.Mark();
+
+            game.Hold(Keys.Z).Step().Release(Keys.Z).Press(key);
+
+            Assert.Equal(["SwordSwing"], game.Flying());
+            Assert.False(game.Sounds.PlayedSince(mark, Sound.ArrowBoomerang));
+            Assert.False(game.Sounds.PlayedSince(mark, Sound.BombDrop));
         }
 
         [Fact]

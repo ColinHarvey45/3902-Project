@@ -18,8 +18,9 @@ namespace Tests.Specs.Player
         private const int FramesOut = 90; // (see BoomerangSpecs)
         private const int AFewSeconds = 600; // frames
 
-        // It is caught once its middle is within 8 pixels of his, and it flies up to 4 1/6 pixels a frame
-        private const float CaughtWithin = 8 + 250 / 60f; // pixels
+        // It is caught once its middle is within 8 pixels of his; the frame before, it was up to a step further away
+        private const float CatchDistance = 8; // pixels
+        private const float BoomerangStep = 250 / 60f; // pixels a frame (250 a second)
 
         [Fact]
         public void TheBoomerangFliesBackToWhereLinkHasWalkedTo()
@@ -33,7 +34,7 @@ namespace Tests.Specs.Player
             Vector2 lastSeen = LastSeenBeforeItIsCaught(game);
 
             Vector2 linksMiddle = game.Link.Position + new Vector2(RoomLayout.TileSize / 2);
-            Assert.True(Vector2.Distance(lastSeen, linksMiddle) < CaughtWithin);
+            Assert.True(Vector2.Distance(lastSeen, linksMiddle) < CatchDistance + BoomerangStep);
             Assert.True(game.Link.Position.Y - thrownFrom.Y > RoomLayout.TileSize);
         }
 

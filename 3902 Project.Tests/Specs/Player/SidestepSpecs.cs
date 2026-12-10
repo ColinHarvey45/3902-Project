@@ -19,7 +19,8 @@ namespace Tests.Specs.Player
         private const int WalkFrames = 30;
 
         // In 30 frames, starting 8 pixels from the block (his hitbox is 8 in from the edge of his tile): two steps up
-        // to it, a third that only gets 2 pixels before he is pushed back out, seven stepping aside, then 20 past it
+        // to it, a third that gets 2 pixels in before he is pushed back out and starts sliding, seven more sliding, then
+        // 20 past it
         private const int ForwardPastTheBlock = 68; // pixels
 
         // Half a tile off line, the edge of his hitbox overlaps the block by this much

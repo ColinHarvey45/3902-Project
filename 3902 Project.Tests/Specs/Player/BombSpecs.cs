@@ -26,7 +26,7 @@ namespace Tests.Specs.Player
         private const int BlastSize = 2 * RoomLayout.TileSize;
 
         // The blast's corner from the corner of the tile in front of Link: the bomb sits 16 pixels in from the tile's
-        // left, and the blast is centred on its smoke, which is drawn 16 pixels left of it
+        // left and 4 down, and the blast is centred on its smoke, which is drawn 16 pixels left of it
         private static readonly Point BlastFromTile = new(-32, -28);
 
         public static TheoryData<string> Ways { get; } = new() { "Up", "Down", "Left", "Right" };
