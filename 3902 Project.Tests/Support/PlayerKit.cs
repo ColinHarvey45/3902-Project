@@ -16,6 +16,14 @@ namespace Tests.Support
         // A plain wall in every door gap, so nothing Link walks, fires or throws gets out through a gap
         public static readonly string[] ClosedRoom = ["Door,Up,Wall", "Door,Down,Wall", "Door,Left,Wall", "Door,Right,Wall"];
 
+        // Rows of square blocks above and below the floor's middle row (row 3), so an enemy put in it can only go
+        // along it, and can't wander out of the way of what Link fires down it
+        public static readonly string[] Corridor =
+        [
+            "Floor,............", "Floor,............", "Floor,QQQQQQQQQQQQ", "Floor,............",
+            "Floor,QQQQQQQQQQQQ", "Floor,............", "Floor,............"
+        ];
+
         // Lying where Link starts, so he picks them all up in the first frame
         private static readonly string[] Kit =
         [

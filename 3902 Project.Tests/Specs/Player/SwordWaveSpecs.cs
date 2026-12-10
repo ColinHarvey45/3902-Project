@@ -77,9 +77,7 @@ namespace Tests.Specs.Player
         public void TheWaveKillsAStalfosAcrossTheRoomAndIsUsedUp()
         {
             const int FramesToReachIt = 80;
-            using TestGame game = PlayerKit.InClosedRoom(
-                "Floor,............", "Floor,............", "Floor,QQQQQQQQQQQQ", "Floor,............",
-                "Floor,QQQQQQQQQQQQ", "Floor,............", "Floor,............", "Enemy,Stalfos,9,3");
+            using TestGame game = PlayerKit.InClosedRoom([.. PlayerKit.Corridor, "Enemy,Stalfos,9,3"]);
             game.PutLinkAt(LinkColumn - 1, LinkRow).Face(Direction.Right);
 
             Spin(game).Step(FramesToReachIt);
