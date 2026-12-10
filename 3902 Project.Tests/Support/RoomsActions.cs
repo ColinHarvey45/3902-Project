@@ -55,11 +55,17 @@ namespace Tests.Support
             return game.StepUntil(() => game.State == "Playing", MostFramesToScroll);
         }
 
+        // Link on the floor tile just inside the doorway in that wall, where he comes in through it, facing it
+        public static TestGame PutLinkJustInside(this TestGame game, Direction side)
+        {
+            game.Link.PlaceAt(RoomLayout.EntryPosition(side));
+            return game.Face(side);
+        }
+
         // Link just inside the doorway in that wall, walking into it for frames, then letting go
         public static TestGame WalkInto(this TestGame game, Direction side, int frames)
         {
-            game.Link.PlaceAt(RoomLayout.EntryPosition(side));
-            return game.Face(side).Hold(KeyFor(side)).Step(frames).ReleaseAll();
+            return game.PutLinkJustInside(side).Hold(KeyFor(side)).Step(frames).ReleaseAll();
         }
 
         // The arrow key that walks Link that way

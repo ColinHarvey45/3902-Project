@@ -54,6 +54,18 @@ namespace Tests.Support
         // The solid parts of the room's walls, and the strips just outside the room
         public static IReadOnlyList<Rectangle> Walls(Room room) => room.Walls;
 
+        // The side of box facing that way, e.g. its top for Up: to check Link is pressed against a wall or door
+        public static int Edge(Rectangle box, Direction side)
+        {
+            return side switch
+            {
+                Direction.Up => box.Top,
+                Direction.Down => box.Bottom,
+                Direction.Left => box.Left,
+                _ => box.Right
+            };
+        }
+
         // Whether box lies wholly on the floor, clear of the walls and of every solid block (closed doors too)
         public static bool IsOnClearFloor(Room room, Rectangle box)
         {
