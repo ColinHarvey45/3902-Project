@@ -12,14 +12,20 @@ namespace Tests.Support
         // Where enemy is now, then after each of the next frames
         public static Vector2[] Track(this TestGame game, IEnemy enemy, int frames)
         {
-            List<Vector2> track = [EnemiesProbe.PositionOf(enemy)];
+            return game.Record(frames, () => EnemiesProbe.PositionOf(enemy));
+        }
+
+        // What read says now, then after each of the next frames
+        public static T[] Record<T>(this TestGame game, int frames, System.Func<T> read)
+        {
+            List<T> readings = [read()];
             for (int i = 0; i < frames; i++)
             {
                 game.Step();
-                track.Add(EnemiesProbe.PositionOf(enemy));
+                readings.Add(read());
             }
 
-            return [.. track];
+            return [.. readings];
         }
 
         // How far it went in each frame of a track
