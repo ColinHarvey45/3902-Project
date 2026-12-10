@@ -46,7 +46,9 @@ namespace Tests.Specs.Smoke
             Assert.NotEqual(usual, other);
         }
 
+        // Each snapshot shows the B slot, which the NES item rules will start empty
         [Fact]
+        [Trait("WillChange", "NesItemRules")]
         public void TwoSecondsWithTheStalfosAreExactlyAsRecorded()
         {
             Assert.Equal(RecordedDigest, DigestOfTwoSecondsWithTheStalfos(TestGame.DefaultSeed));
