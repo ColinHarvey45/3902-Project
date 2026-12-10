@@ -29,8 +29,10 @@ namespace Rooms
         // Where Link starts, and where a Wallmaster takes him back to
         private readonly Room entrance;
 
-        // The stairs (or ladder top) Link is standing on, if any
-        private Warp warpLinkIsOn;
+        private readonly WarpTracker warps;
+
+        // A Wallmaster takes Link back to the entrance as if he had just come in from outside, at the bottom
+        private const Direction EntranceEntrySide = Direction.Down;
 
         public Room CurrentRoom => rooms.Current;
 
@@ -49,6 +51,7 @@ namespace Rooms
             AllRooms = rooms;
             this.rooms = new CyclingList<Room>(rooms);
             this.projectiles = projectiles;
+            warps = new WarpTracker(link);
 
             foreach (Room room in rooms)
             {
@@ -56,7 +59,7 @@ namespace Rooms
                     throw new InvalidDataException($"{room.Name} and {roomsOnMap[cell].Name} are in the same place on the map");
             }
 
-            CheckWarpsLeadSomewhere();
+            WarpTracker.CheckWarpsLeadSomewhere(AllRooms);
 
             entrance = FindRoom(startRoom);
             this.rooms.MoveTo(entrance);
@@ -128,7 +131,7 @@ namespace Rooms
                 return;
 
             EnterRoom(entrance);
-            link.PlaceAt(RoomLayout.EntryPosition(Direction.Down));
+            link.PlaceAt(RoomLayout.EntryPosition(EntranceEntrySide));
         }
 
         // Back to front: the room, then Link, then anything flying over them, then the doorways' arches, which
@@ -148,62 +151,27 @@ namespace Rooms
             CurrentRoom.Enter();
         }
 
-        // A door unlocked (or a wall blown open) from one side is open from the other too: the room next door has
-        // the same door
+        // The room next door has the same door, seen from the other side
         private void OpenDoorsOnTheOtherSide()
         {
             foreach (Direction side in Enum.GetValues<Direction>())
-            {
-                IBlock otherSide = NeighbourOf(CurrentRoom, side)?.DoorOn(side.Opposite());
-
-                if (CurrentRoom.DoorOn(side) is ILockedDoor { IsLocked: false } && otherSide is ILockedDoor { IsLocked: true } lockedDoor)
-                    lockedDoor.Unlock();
-
-                if (CurrentRoom.DoorOn(side) is IBombableWall { IsOpen: true } && otherSide is IBombableWall { IsOpen: false } crackedWall)
-                    crackedWall.BlowOpen();
-            }
+                CurrentRoom.OpenTheOtherSide(side, NeighbourOf(CurrentRoom, side)?.DoorOn(side.Opposite()));
         }
 
-        // Stepping onto the stairs (Link's middle on them, not just his edge) takes him straight to the room they lead to.
-        // Only stepping onto them does: Link who has just come up a ladder onto the stairs, as in the NES, has to walk
-        // off them and back on to go down again
+        // See WarpTracker
         private void TakeWarp()
         {
-            Warp warp = WarpUnderLink();
-            bool steppedOn = warp != null && warp != warpLinkIsOn;
-            warpLinkIsOn = warp;
-            if (!steppedOn)
+            if (warps.SteppedOnIn(CurrentRoom) is not Warp warp)
                 return;
 
             EnterRoom(FindRoom(warp.Destination));
-            link.PlaceAt(warp.Arrival);
-            warpLinkIsOn = WarpUnderLink();
-            AudioManager.Instance.Play(Sound.Stairs);
-        }
-
-        private Warp WarpUnderLink()
-        {
-            Point middle = link.Collider.GetCollider().Center;
-            return CurrentRoom.Warps.FirstOrDefault(each => each.Area.Contains(middle));
+            warps.Arrive(warp, CurrentRoom);
         }
 
         private Room FindRoom(string name)
         {
             return AllRooms.FirstOrDefault(room => room.Name == name)
                 ?? throw new InvalidDataException($"There is no room called {name}");
-        }
-
-        // A warp to a room that doesn't exist stops the game when it loads rather than when Link steps on it
-        private void CheckWarpsLeadSomewhere()
-        {
-            foreach (Room room in AllRooms)
-            {
-                foreach (Warp warp in room.Warps)
-                {
-                    if (!AllRooms.Any(other => other.Name == warp.Destination))
-                        throw new InvalidDataException($"{room.Name} has a Warp to {warp.Destination}, but there is no room file called that");
-                }
-            }
         }
     }
 }
