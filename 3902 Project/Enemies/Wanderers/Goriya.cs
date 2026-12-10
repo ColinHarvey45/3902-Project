@@ -1,3 +1,4 @@
+using System;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Projectiles;
@@ -19,27 +20,24 @@ namespace Enemies.Wanderers
         protected const int NormalHealth = 3;
 
         private readonly ProjectileManager projectiles;
+        private readonly Func<Vector2, ISprite> spriteFacing;
         private IProjectile boomerang;
 
         // Its boomerang goes into projectiles, along with everything else flying around the room
         public Goriya(Vector2 startPosition, ProjectileManager projectiles)
-            : this(startPosition, projectiles, NormalHealth)
+            : this(startPosition, projectiles, NormalHealth, EnemySpriteFactory.Instance.CreateGoriyaSprite)
         {
         }
 
-        // For the blue Goriya (see BlueGoriya), which has its own health and colour
-        protected Goriya(Vector2 startPosition, ProjectileManager projectiles, int health)
+        // For the blue Goriya (see BlueGoriya), which has its own health and colour: spriteFacing makes its picture
+        // facing the way it walks
+        protected Goriya(Vector2 startPosition, ProjectileManager projectiles, int health, Func<Vector2, ISprite> spriteFacing)
             : base(startPosition)
         {
             this.projectiles = projectiles;
+            this.spriteFacing = spriteFacing;
             Health = new EnemyHealth(health);
-            Sprite = SpriteFacing(CurrentDirection);
-        }
-
-        // Red, facing the way it is walking
-        protected virtual ISprite SpriteFacing(Vector2 direction)
-        {
-            return EnemySpriteFactory.Instance.CreateGoriyaSprite(direction);
+            Sprite = spriteFacing(CurrentDirection);
         }
 
         // Link's magic boomerang hurts it, enough that a second hit kills it
@@ -62,7 +60,7 @@ namespace Enemies.Wanderers
 
         protected override void OnDirectionChanged()
         {
-            Sprite = SpriteFacing(CurrentDirection);
+            Sprite = spriteFacing(CurrentDirection);
 
             if (GameRandom.Next(GameSettings.Percent) < ThrowChancePercent)
                 ThrowBoomerang();

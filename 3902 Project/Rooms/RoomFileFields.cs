@@ -12,7 +12,7 @@ namespace Rooms
     internal static class RoomFileFields
     {
         // A Block, Enemy, Npc, Item or Reward line: its kind, then the column and row of its top-left corner
-        public static T CreateOnTile<T>(Dictionary<string, Func<Vector2, T>> kinds, string[] fields, string description)
+        public static T CreateOnTile<T>(IReadOnlyDictionary<string, Func<Vector2, T>> kinds, string[] fields, string description)
         {
             const int Kind = 1, Column = 2, Row = 3;
             ExpectValues(fields, Row);
@@ -34,7 +34,7 @@ namespace Rooms
             return new Warp(area, fields[Destination], arrival);
         }
 
-        public static T Find<T>(Dictionary<string, T> kinds, string name, string description)
+        public static T Find<T>(IReadOnlyDictionary<string, T> kinds, string name, string description)
         {
             return kinds.TryGetValue(name, out T found)
                 ? found

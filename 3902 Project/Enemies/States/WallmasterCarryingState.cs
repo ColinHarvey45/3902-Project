@@ -12,8 +12,9 @@ namespace Enemies.States
         private const float CarrySpeed = 1f; // pixels per frame
 
         private float timeLeft = CarryTime;
+        private IPlayer held = link;
 
-        public bool IsHolding => link != null;
+        public bool IsHolding => held != null;
         public bool IsTimeUp => timeLeft <= 0;
 
         public void Update(GameTime gameTime)
@@ -21,14 +22,14 @@ namespace Enemies.States
             timeLeft -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             Vector2 next = wallmaster.Position + direction * CarrySpeed;
             wallmaster.MoveTo(wallmaster.CanBeAt(next) ? next : wallmaster.Position, gameTime);
-            link.PlaceAt(wallmaster.Position);
+            held.PlaceAt(wallmaster.Position);
         }
 
         // Killed while dragging him, or he has been taken away
         public void LetGo()
         {
-            link?.OnReleased();
-            link = null;
+            held?.OnReleased();
+            held = null;
         }
     }
 }

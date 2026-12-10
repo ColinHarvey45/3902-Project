@@ -15,10 +15,11 @@ using Projectiles;
 namespace Rooms
 {
     // What each kind named in a room file is, by class name (see RoomLoader). projectiles is where Goriya, Aquamentus
-    // and the Old Man's fires put what they throw, breathe and shoot
+    // and the Old Man's fires put what they throw, breathe and shoot, so the blocks and enemies belong to one loader;
+    // doors, NPCs and items need nothing, so those tables are shared
     internal sealed class RoomObjectKinds(ProjectileManager projectiles)
     {
-        public static readonly Dictionary<string, Func<Direction, IBlock>> Doors = new()
+        public static readonly IReadOnlyDictionary<string, Func<Direction, IBlock>> Doors = new Dictionary<string, Func<Direction, IBlock>>
         {
             [nameof(OpenDoor)] = side => new OpenDoor(side),
             [nameof(KeyholeLockedDoor)] = side => new KeyholeLockedDoor(side),
@@ -28,7 +29,7 @@ namespace Rooms
             [nameof(Wall)] = side => new Wall(side)
         };
 
-        public Dictionary<string, Func<Vector2, IBlock>> Blocks { get; } = new()
+        public IReadOnlyDictionary<string, Func<Vector2, IBlock>> Blocks { get; } = new Dictionary<string, Func<Vector2, IBlock>>
         {
             [nameof(SquareBlock)] = position => new SquareBlock(position),
             [nameof(FishStatue)] = position => new FishStatue(position),
@@ -43,7 +44,7 @@ namespace Rooms
             [nameof(FireBlock)] = position => new FireBlock(position, projectiles)
         };
 
-        public Dictionary<string, Func<Vector2, IEnemy>> Enemies { get; } = new()
+        public IReadOnlyDictionary<string, Func<Vector2, IEnemy>> Enemies { get; } = new Dictionary<string, Func<Vector2, IEnemy>>
         {
             [nameof(Stalfos)] = position => new Stalfos(position),
             [nameof(Zol)] = position => new Zol(position),
@@ -56,12 +57,12 @@ namespace Rooms
             [nameof(Aquamentus)] = position => new Aquamentus(position, projectiles)
         };
 
-        public static readonly Dictionary<string, Func<Vector2, INpc>> Npcs = new()
+        public static readonly IReadOnlyDictionary<string, Func<Vector2, INpc>> Npcs = new Dictionary<string, Func<Vector2, INpc>>
         {
             [nameof(OldMan)] = position => new OldMan(position)
         };
 
-        public static readonly Dictionary<string, Func<Vector2, IItem>> Items = new()
+        public static readonly IReadOnlyDictionary<string, Func<Vector2, IItem>> Items = new Dictionary<string, Func<Vector2, IItem>>
         {
             [nameof(Heart)] = position => new Heart(position),
             [nameof(HeartContainer)] = position => new HeartContainer(position),

@@ -8,7 +8,8 @@ namespace Rooms
 {
     // A search for the middle of the spot nearest to middle where something size big lies wholly on the floor, clear
     // of the walls and every solid block (water, statues, fires and closed doors too), so that whatever an enemy
-    // drops can be picked up even when it died over a block, as Keese often do
+    // drops can be picked up even when it died over a block, as Keese often do. Each search is a new object: Run
+    // keeps the nearest spot so far in its fields, so one object is run only once
     internal sealed class ClearSpotSearch(Vector2 middle, Point size, IReadOnlyList<Rectangle> walls, IEnumerable<IBlock> blocks)
     {
         // The spots tried are a sheet pixel apart, out to as far as the whole width of the room, which reaches the
