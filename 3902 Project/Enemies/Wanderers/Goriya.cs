@@ -19,31 +19,27 @@ namespace Enemies.Wanderers
         protected const int NormalHealth = 3;
 
         private readonly ProjectileManager projectiles;
-        private readonly bool isBlue;
         private IProjectile boomerang;
 
         // Its boomerang goes into projectiles, along with everything else flying around the room
         public Goriya(Vector2 startPosition, ProjectileManager projectiles)
-            : this(startPosition, projectiles, NormalHealth, isBlue: false)
+            : this(startPosition, projectiles, NormalHealth)
         {
         }
 
         // For the blue Goriya (see BlueGoriya), which has its own health and colour
-        protected Goriya(Vector2 startPosition, ProjectileManager projectiles, int health, bool isBlue)
+        protected Goriya(Vector2 startPosition, ProjectileManager projectiles, int health)
             : base(startPosition)
         {
             this.projectiles = projectiles;
-            this.isBlue = isBlue;
             Health = new EnemyHealth(health);
-            Sprite = CreateSprite();
+            Sprite = SpriteFacing(CurrentDirection);
         }
 
-        // Facing the way it is walking
-        private ISprite CreateSprite()
+        // Red, facing the way it is walking
+        protected virtual ISprite SpriteFacing(Vector2 direction)
         {
-            return isBlue
-                ? EnemySpriteFactory.Instance.CreateBlueGoriyaSprite(CurrentDirection)
-                : EnemySpriteFactory.Instance.CreateGoriyaSprite(CurrentDirection);
+            return EnemySpriteFactory.Instance.CreateGoriyaSprite(direction);
         }
 
         // Link's magic boomerang hurts it, enough that a second hit kills it
@@ -66,7 +62,7 @@ namespace Enemies.Wanderers
 
         protected override void OnDirectionChanged()
         {
-            Sprite = CreateSprite();
+            Sprite = SpriteFacing(CurrentDirection);
 
             if (GameRandom.Next(GameSettings.Percent) < ThrowChancePercent)
                 ThrowBoomerang();
