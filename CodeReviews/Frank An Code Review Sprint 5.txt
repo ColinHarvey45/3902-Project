@@ -1,0 +1,38 @@
+READABILITY REVIEW
+
+Author of code review: Frank An
+Date of code review: 2026-12-09
+Sprint number: Sprint 5
+File reviewed: Enemies/Wanderers/BlueGoriya.cs and Goriya.cs
+Author of file reviewed: Colin Harvey
+Time taken to complete review: 15 minutes
+
+COMMENTS - WHAT IS READABLE:
+- Both classes are well organized and easy to read and start with comment saying what Goriya does
+- BlueGoriya.cs is short and only holds differences from red Goriya
+- HealthMultiplier is a named constant, comments explains why 5 rounds
+- isBlue is a clear variable name, so you don't have to look up if what variable means if different variable name was used
+
+COMMENTS - WHAT IS NOT READABLE:
+- "half as much health" is a bit confusing, maybe "1.5x the health" is clearer
+- Line 78 of Goriya.cs is too long and needs wrapping
+- CreateSprite() picks color as well which takes multiple reads and AI help for me to understand as well
+
+CODE QUALITY REVIEW
+
+Author of code review: Frank An
+Date of code review: 2026-12-09
+Sprint number: Sprint 5
+File reviewed: Projectiles/SwordWave.cs
+Author of file reviewed: Colin Harvey
+
+COMMENTS ON CODE QUALITY:
+- Methods and the class are short, no deep nesting
+- No type flags and no refused bequest and it implements Iprojectile directly and uses every member
+- Uses GameSettings.SwordDamage and not its own number, so wave always matches sword damage
+- Contains duplicated code, SwordWave.cs and Arrow.cs basically are the same, only speed, sprite, hitbox size and damage are different
+  everything else is the same like fields, constructor, and other methods
+
+HYPOTHETICAL CHANGE:
+Add a shared base class for projectiles that fly straight which would remove the duplicated code issue
+
