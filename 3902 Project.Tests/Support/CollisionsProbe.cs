@@ -30,13 +30,6 @@ namespace Tests.Support
             return Labels.Of(game.LinkBody.HealthState);
         }
 
-        // How many with that label (see Probe/Labels) are flying, Link's and the enemies'
-        public static int CountFlying(this TestGame game, string label)
-        {
-            ArgumentNullException.ThrowIfNull(game);
-
-            return game.Projectiles.Count(each => Labels.Of(each) == label);
-        }
 
         public static int ItemsLeft(this TestGame game)
         {
