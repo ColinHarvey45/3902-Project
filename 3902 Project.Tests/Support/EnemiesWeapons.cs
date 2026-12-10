@@ -35,21 +35,21 @@ namespace Tests.Support
         // The wave starts this far from the enemy, middle to middle, out of reach of the spin that sends it
         private const float WaveTiles = 3;
 
-        // Where Link charges his sword, and where he steps back to: away from every wall, so no Wallmaster comes
-        // out for him. He charges one tile in from a side wall, as far across the room from the enemy as he can be
+        // Where Link charges his sword, and where he steps back to after a blow: one tile in from a side wall, half
+        // way down, as far across the room from the enemy as he can be, and away from every wall (so no Wallmaster
+        // comes out for him)
         private const float AwayRow = 3;
-        private const float NearChargeColumn = 1;
-        private const float FarChargeColumn = RoomLayout.FloorColumns - 2;
-        private const float RetreatColumn = (RoomLayout.FloorColumns - 1) / 2f;
+        private const float NearAwayColumn = 1;
+        private const float FarAwayColumn = RoomLayout.FloorColumns - 2;
 
         public static TestGame Strike(this TestGame game, IEnemy enemy, string weapon, Direction side)
         {
             return weapon switch
             {
-                Sword => game.PutLinkBeside(enemy, side).Tap(Keys.Z).Retreat().WaitForLinkToStand(),
-                Spin => game.ChargeAwayFrom(enemy).PutLinkBeside(enemy, side).Face(Across(side)).LetGoOfSword(),
+                Sword => game.PutLinkBeside(enemy, side).Tap(Keys.Z).RetreatFrom(enemy).WaitForLinkToStand(),
+                Spin => game.ChargeAwayFrom(enemy).PutLinkBeside(enemy, side).Face(Across(side)).LetGoOfSword(enemy),
                 SwordWave => game.ChargeAwayFrom(enemy).PutLinkAway(enemy, EnemiesArena.RoomierSide(enemy), WaveTiles)
-                    .LetGoOfSword().StepUntil(() => game.CountLinks(SwordWave) == 0, MostFrames),
+                    .LetGoOfSword(enemy).StepUntil(() => game.CountLinks(SwordWave) == 0, MostFrames),
                 Arrow => game.FireArrow(enemy, side),
                 Bomb => game.DropBomb(enemy, side),
                 Boomerang => game.ThrowBoomerang(enemy, side).WaitForBoomerang(),
@@ -61,7 +61,7 @@ namespace Tests.Support
         // Thrown from beside it; Link steps back once it is on its way
         public static TestGame ThrowBoomerang(this TestGame game, IEnemy enemy, Direction side)
         {
-            return game.PutLinkBeside(enemy, side).Tap(Keys.D2).Retreat();
+            return game.PutLinkBeside(enemy, side).Tap(Keys.D2).RetreatFrom(enemy);
         }
 
         // Until the boomerang is back in Link's hand
@@ -70,13 +70,11 @@ namespace Tests.Support
             return game.StepUntil(() => game.CountLinks(Boomerang) == 0, MostFrames);
         }
 
-        // Swings the sword and keeps the key down until he is charged, facing up, as far across the room from the
-        // enemy as he can be, so the swing can't reach it
+        // Swings the sword and keeps the key down until he is charged, facing up, away from the enemy, so the swing
+        // can't reach it
         public static TestGame ChargeAwayFrom(this TestGame game, IEnemy enemy)
         {
-            bool enemyOnLeft = EnemiesProbe.HitboxOf(enemy).Center.X < RoomLayout.FloorBounds.Center.X;
-            game.PutLinkAt(enemyOnLeft ? FarChargeColumn : NearChargeColumn, AwayRow).Face(Direction.Up);
-            return game.Hold(Keys.Z).Step(ChargeFrames);
+            return game.RetreatFrom(enemy).Face(Direction.Up).Hold(Keys.Z).Step(ChargeFrames);
         }
 
         public static TestGame WaitForLinkToStand(this TestGame game)
@@ -84,10 +82,11 @@ namespace Tests.Support
             return game.StepUntil(() => game.LinkState == "Standing", MostFrames);
         }
 
-        // Out of reach in the middle of the room, away from the walls a Wallmaster comes out of
-        public static TestGame Retreat(this TestGame game)
+        // Out of the enemy's reach, across the room from it
+        public static TestGame RetreatFrom(this TestGame game, IEnemy enemy)
         {
-            return game.PutLinkAt(RetreatColumn, AwayRow);
+            bool enemyOnLeft = EnemiesProbe.HitboxOf(enemy).Center.X < RoomLayout.FloorBounds.Center.X;
+            return game.PutLinkAt(enemyOnLeft ? FarAwayColumn : NearAwayColumn, AwayRow);
         }
 
         // The key down for one frame, then up
@@ -97,14 +96,14 @@ namespace Tests.Support
         }
 
         // Letting go of a charged sword: the spin, and the wave
-        private static TestGame LetGoOfSword(this TestGame game)
+        private static TestGame LetGoOfSword(this TestGame game, IEnemy enemy)
         {
-            return game.Release(Keys.Z).Step().Retreat().WaitForLinkToStand();
+            return game.Release(Keys.Z).Step().RetreatFrom(enemy).WaitForLinkToStand();
         }
 
         private static TestGame FireArrow(this TestGame game, IEnemy enemy, Direction side)
         {
-            int fired = game.PutLinkBeside(enemy, side).Tap(Keys.D1).Retreat().Frame;
+            int fired = game.PutLinkBeside(enemy, side).Tap(Keys.D1).RetreatFrom(enemy).Frame;
             return game.StepUntil(() => game.CountLinks(Arrow) == 0 && game.Frame - fired >= ArrowCooldownFrames, MostFrames);
         }
 
@@ -115,7 +114,7 @@ namespace Tests.Support
             if (Labels.Of(enemy) is not ("Gel" or "Keese"))
                 game.ThrowBoomerang(enemy, side).Step(BoomerangReachFrames);
 
-            game.GiveBombs(1).PutLinkBeside(enemy, side).Tap(Keys.D3).Retreat();
+            game.GiveBombs(1).PutLinkBeside(enemy, side).Tap(Keys.D3).RetreatFrom(enemy);
             return game.StepUntil(() => game.CountLinks(Bomb) == 0 && game.CountLinks(Boomerang) == 0, MostFrames);
         }
 

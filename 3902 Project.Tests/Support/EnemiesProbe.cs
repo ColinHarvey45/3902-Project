@@ -73,6 +73,16 @@ namespace Tests.Support
 
         public static Rectangle HitboxOf(IProjectile projectile) => projectile.Collider?.GetCollider() ?? Rectangle.Empty;
 
+        // Link's boomerang's hitbox while it is out, or empty
+        public static Rectangle LinksBoomerang(this TestGame game) =>
+            game.Projectiles.Where(projectile => projectile.Owner == ProjectileOwner.Link && Labels.Of(projectile) == "Boomerang")
+                .Select(HitboxOf).FirstOrDefault();
+
+        // The blast of a bomb going off, or empty while none is
+        public static Rectangle Blast(this TestGame game) =>
+            game.Projectiles.Where(projectile => projectile.IsBlast && projectile.Collider != null)
+                .Select(HitboxOf).FirstOrDefault();
+
         // The labels of the items lying in the room, in the room's order
         public static string[] ItemsLying(this TestGame game) => game.Room.Items.Select(Labels.Of).ToArray();
 

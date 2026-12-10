@@ -26,12 +26,12 @@ namespace Tests.Support
 
         private const int MostRupees = 99;
 
-        // The room's lines: the enemy lines given, and the bow and the boomerang
-        public static string[] RoomWith(params string[] enemyLines)
+        // The room's lines: the lines given (its enemies, and any floor), and the bow and the boomerang
+        public static string[] RoomWith(params string[] lines)
         {
             return
             [
-                .. enemyLines,
+                .. lines,
                 RoomBuilder.Line("Item", "Bow", BowColumn, ItemRow),
                 RoomBuilder.Line("Item", "BoomerangItem", BoomerangColumn, ItemRow)
             ];
@@ -40,7 +40,13 @@ namespace Tests.Support
         // Link in a room with just that enemy on that floor tile, its smoke cleared
         public static TestGame Alone(string kind, float column, float row, int seed = TestGame.DefaultSeed)
         {
-            return TestGame.InRoom(seed, RoomWith(RoomBuilder.Line("Enemy", kind, column, row)));
+            return InArena(seed, RoomBuilder.Line("Enemy", kind, column, row));
+        }
+
+        // Link in an arena made of those lines, its smoke cleared
+        public static TestGame InArena(int seed, params string[] lines)
+        {
+            return TestGame.InRoom(seed, RoomWith(lines));
         }
 
         // Picks up the bow and the boomerang (walking onto each, a frame apiece), and takes a purse of rupees

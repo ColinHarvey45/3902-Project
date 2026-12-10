@@ -45,7 +45,7 @@ namespace Tests.Support
         {
             Vector2 motion = game.WaitUntilHittable(enemy);
             int mark = game.Sounds.Mark();
-            game.SetHearts(game.Link.MaxHealth).Strike(enemy, weapon, SideBehind(enemy, motion)).Retreat();
+            game.SetHearts(game.Link.MaxHealth).Strike(enemy, weapon, SideBehind(enemy, motion));
             return HitsHeardSince(game, mark);
         }
 
@@ -83,8 +83,24 @@ namespace Tests.Support
         public static TestGame SwingAt(this TestGame game, IEnemy enemy)
         {
             Vector2 motion = game.WaitUntilHittable(enemy);
-            return game.PutLinkBeside(enemy, SideBehind(enemy, motion)).Hold(Keys.Z).Step().Release(Keys.Z).Retreat();
+            return game.PutLinkBeside(enemy, SideBehind(enemy, motion)).Hold(Keys.Z).Step().Release(Keys.Z).RetreatFrom(enemy);
         }
+
+        // Throws Link's boomerang (the magic one, if magic) from behind the enemy as soon as it can be hurt, and runs
+        // frames until it reaches it; the frame it hits in is the last one run
+        public static IEnemy BoomerangReaches(this TestGame game, IEnemy enemy, bool magic)
+        {
+            if (magic)
+                game.GiveMagicBoomerang();
+
+            Vector2 motion = game.WaitUntilHittable(enemy);
+            game.ThrowBoomerang(enemy, SideBehind(enemy, motion))
+                .StepUntil(() => game.LinksBoomerang().Intersects(EnemiesProbe.HitboxOf(enemy)), MostFramesToReach);
+            return enemy;
+        }
+
+        // Far more than a boomerang thrown from beside an enemy takes to reach it
+        private const int MostFramesToReach = 30;
 
         // Every hurt or dying cry an enemy has made since mark
         public static int HitsHeardSince(TestGame game, int mark)
