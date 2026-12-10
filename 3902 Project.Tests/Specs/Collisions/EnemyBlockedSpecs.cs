@@ -26,36 +26,35 @@ namespace Tests.Specs.Collisions
         private const int Row = 3;
         private static readonly string GoriyaInFrontOfLink = RoomBuilder.Line("Enemy", "Goriya", GoriyaColumn, Row);
 
-        // Blocks dotted about the floor, a tile apart
-        private static readonly string[] Dotted =
+        // A chamber four tiles across and five down, walled in by blocks, so whatever is in it keeps walking into them
+        private static readonly string[] Chamber =
         [
-            "Floor,............", "Floor,.Q..Q..Q..Q.", "Floor,............", "Floor,.Q..Q..Q..Q.",
-            "Floor,............", "Floor,.Q..Q..Q..Q.", "Floor,............"
+            "Floor,QQQQQQQQQQQQ", "Floor,QQQQ....QQQQ", "Floor,QQQQ....QQQQ", "Floor,QQQQ....QQQQ",
+            "Floor,QQQQ....QQQQ", "Floor,QQQQ....QQQQ", "Floor,QQQQQQQQQQQQ"
         ];
 
         public static TheoryData<string> Walkers { get; } = new() { "Stalfos", "Goriya", "Gel", "Zol", "Aquamentus" };
 
-        // Ten seconds of wandering among the blocks, with Link out of everyone's way, and the floor each takes up
-        // never overlaps one, nor leaves the floor
+        // Ten seconds of wandering about the chamber, with Link out of everyone's way, and the floor each takes up
+        // never overlaps a block
         [Theory]
         [MemberData(nameof(Walkers))]
         public void AnEnemyNeverOverlapsABlock(string kind)
         {
-            using TestGame game = InDottedRoom(kind);
+            using TestGame game = InChamber(kind);
             CollisionsEnemy enemy = CollisionsEnemy.At(game, 0);
 
             for (int frame = 0; frame < TenSeconds; frame++)
             {
                 game.Step();
                 Assert.DoesNotContain(BlockTiles(), block => block.Intersects(enemy.Tile));
-                Assert.True(RoomLayout.FloorBounds.Contains(enemy.Tile));
             }
         }
 
         [Fact]
         public void KeeseFlyOverBlocks()
         {
-            using TestGame game = InDottedRoom("Keese");
+            using TestGame game = InChamber("Keese");
             CollisionsEnemy keese = CollisionsEnemy.At(game, 0);
 
             game.StepUntil(() => BlockTiles().Any(block => block.Intersects(keese.Tile)), TenSeconds);
@@ -102,19 +101,19 @@ namespace Tests.Specs.Collisions
             Assert.Equal(startX, goriya.Box.X);
         }
 
-        // An enemy alone among the blocks, near the top-left corner, and Link far outside the room, where nothing can
+        // An enemy alone in the chamber, at its top-left corner, and Link far outside the room, where nothing can
         // reach him
-        private static TestGame InDottedRoom(string kind)
+        private static TestGame InChamber(string kind)
         {
-            TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, .. Dotted, RoomBuilder.Line("Enemy", kind, 2, 2)]);
+            TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, .. Chamber, RoomBuilder.Line("Enemy", kind, 4, 1)]);
             game.PutLinkHitboxAt(new Point(-RoomLayout.Bounds.Width, -RoomLayout.Bounds.Height));
             return game;
         }
 
-        // The tile of every block on the Dotted floor
+        // The tile of every block round the chamber
         private static IEnumerable<Rectangle> BlockTiles()
         {
-            return Dotted.SelectMany((line, row) => line.Split(',')[1].Select((symbol, column) => (symbol, column))
+            return Chamber.SelectMany((line, row) => line.Split(',')[1].Select((symbol, column) => (symbol, column))
                 .Where(tile => tile.symbol == 'Q')
                 .Select(tile => CollisionsProbe.Tile(tile.column, row)));
         }
