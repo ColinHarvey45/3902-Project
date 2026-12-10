@@ -21,25 +21,25 @@ namespace Tests.Specs.Enemies
         private const float BossRow = 2;
 
         // The digests, recorded from the game as it was before the refactor (seed 1)
-        private const string StalfosAlone = "450933674C6E934BD549E7C33A6435BA767BC7AB258FF12B71C2E2149CCE6DED";
-        private const string ZolAlone = "5DDC92F8BBC4B320FFB6F42D9566D4DA78E7825E592B1F3D62EB31D3498553E3";
-        private const string GelAlone = "4FAEB56744978E104665FF7116365B3F724096BF012B67B25B3BEBB17C054271";
-        private const string KeeseAlone = "B835A1CE1144FE3E2655E377AC47D625411C0CB6D397F91FCF5CA4D2DA0D1FB7";
-        private const string GoriyaAlone = "60B2084F45B65026531FCD3F47B6C9596E1C83C609C5F8ABD802572AE937E271";
-        private const string BlueGoriyaAlone = "3038FC37958789C997CE248B264A466F6823F3B55630C1123827977B15D45308";
-        private const string WallmasterAlone = "0C6CA1C045AC59470B3C6B022897390151620288B4F82BFCA5D9562879E3ABB8";
-        private const string BladeTrapAlone = "982D2C661A4FC5A43FFECDFD53E1F6D4DC04B967DE1B7F77D48564EFE5C8C1E4";
-        private const string AquamentusAlone = "93230CB8F160BAAFDE04EBE8E9F4A9073329AFFCCC0C39380233C96BCA631608";
-        private const string Room02KeeseWest = "0A162A72602BCD42291CDB1764BF844E280E0C96D27F1ED24D1438749B788707";
-        private const string Room03StalfosEast = "A9E8F87E2860E2298D422EA630B8868490BD8CEB40036F15EB7C56F4E224DF1D";
-        private const string Room05StalfosKey = "CC45CCB26BD385AFD10FE53C99B42DA5792E0D0ADE3C12C257AE8E94E3704808";
-        private const string Room08MovableBlock = "F6D48D9ADC61FC2F1CD79CCF035AD323A3780B7C9D38889EF3AC04735D964E64";
-        private const string Room10Map = "E3E4454962C24222F049A5557D4FDDE42E90D825EC670A0E4C6FF69BDDE16AD1";
-        private const string Room11Boomerang = "8CCF4EC3230F0D327404B72758A61187BB4590D9D2140B9384645804C627587D";
-        private const string Room12Wallmasters = "326D62D144BCD37EACBC752B3DD2D2D53964695A32DF2EDF99696E34174F8630";
-        private const string Room15BladeTraps = "B5E23DD913D9424FB12624DFBC571FD50DB1373B5FAADF782F4D392089ABF3DD";
-        private const string Room17Aquamentus = "2371829A9E5E19363D04E3949BA5B61F81F80121D1CBD5DEDE3DBCDC9CA78E0F";
-        private const string Room19BlueGoriyas = "4E93A36D0B33A47E7FC1DC630549AB33C42C83CD5FB7F54ACF18C7B1F9BF7412";
+        private const string StalfosAlone = "8E0930A33805B43A10611FBAE7C1EC2582A5EC88E382924156C0590F5C211820";
+        private const string ZolAlone = "E78C88F6AA3BAB01BB5F733E4DDB27626F0E4689275F500F4A7DC9114FF5C374";
+        private const string GelAlone = "00BEEAF7363D7E69769EE33D3AEE36946438F199BF4C8384093293683210DF04";
+        private const string KeeseAlone = "A71EDEB329F8E5BDD54E8FDBCDC6247652BE0246F426600DADD950CCD355CFF4";
+        private const string GoriyaAlone = "475C4759723CB71BC4D60957CB6BAE5C04A30F4568A34BE56247D01DBBFBE9B3";
+        private const string BlueGoriyaAlone = "6974C3348D883B81F5988C86C8ABB5EEF8E50576AEF20AB3C7A7089C902B0DD4";
+        private const string WallmasterAlone = "48C17C7CC8AFAACBABEFEC1C342E094E924DD8ECF11FDCC67E41539237E5B117";
+        private const string BladeTrapAlone = "83DD88F83A98476724657B1C6D9A84419721548C5DBC32C17A0A1A09D9BF602A";
+        private const string AquamentusAlone = "87FE05288C65818E7C94B2F48B0B3258152D2452C824EBFDE6E3948D7D5DDFD5";
+        private const string Room02KeeseWest = "56427A38360643CF81598CAFABA705F2A274857E6D999EE2A2CB53B18C08798A";
+        private const string Room03StalfosEast = "D253AE07FE067939E381FBF14DAC27A7A9CC31389F2A4158D60F4D6C4C692B0A";
+        private const string Room05StalfosKey = "13EC81412E8CF9A8911DA89A85BFB699969CB59D287F9D9753B5F1D0599A9F8A";
+        private const string Room08MovableBlock = "2DEBFAFCE952236D2B58738C3307168D1C1061F62B5EF3B8EF48727B859AED37";
+        private const string Room10Map = "198F4B60CE8C6747486FAABF34CA50E1EE8BB54850E388DF7F7854C2DD54A3FB";
+        private const string Room11Boomerang = "384E41E6C6FE1024978209B9F2388E55363B4DCD86D085A3DEE495242D2B8FD8";
+        private const string Room12Wallmasters = "C3D3C1F9A896F6FCA9523736D845CCC9CA004F3390F951C417CE6B6189884D70";
+        private const string Room15BladeTraps = "4510D6F569009820A54264F2835FD39C5E8FB02DB662D4E2C71C5A4F79DDCA45";
+        private const string Room17Aquamentus = "59276D1FB6ACF24BC67E2356C3D673E5DA46753A2C43D56DA3E88B28F6360ADA";
+        private const string Room19BlueGoriyas = "FA553B3AC05AD7A7CE645033B935D804F099AF1203B69EAB58F689F72534565F";
 
         public static TheoryData<string, float, float, string> Alone { get; } = new()
         {
@@ -68,6 +68,8 @@ namespace Tests.Specs.Enemies
             { "Room19_BlueGoriyas", Room19BlueGoriyas }
         };
 
+        // Each snapshot shows Link's B slot, which the NES item rules start empty, so these were re-recorded with them
+        [Trait("WillChange", "NesItemRules")]
         [Theory]
         [MemberData(nameof(Alone))]
         public void TenSecondsOfEachKindAloneAreExactlyAsRecorded(string kind, float column, float row, string digest)
@@ -80,6 +82,8 @@ namespace Tests.Specs.Enemies
             Assert.Equal(digest, log.Digest());
         }
 
+        // Each snapshot shows Link's B slot, which the NES item rules start empty, so these were re-recorded with them
+        [Trait("WillChange", "NesItemRules")]
         [Theory]
         [MemberData(nameof(DungeonRooms))]
         public void FiveSecondsOfEachRoomWithEnemiesAreExactlyAsRecorded(string room, string digest)

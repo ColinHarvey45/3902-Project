@@ -19,7 +19,7 @@ namespace Tests.Specs.Collisions
 
         // Link bombs a cracked wall, walks off into a block and pushes it along, pushes it again (it stays), and walks
         // out through the shutter it opened
-        private const string PushDigest = "5A8278984F41FF4B6730B6677D27FBC05ED180FEA00B739FAB10DC0C502317DF";
+        private const string PushDigest = "A3C289E7369623465D460C20E1F9017D3B60ACC4018F98E529C87BC61A89293E";
 
         private static readonly string[] Fight =
         [
@@ -49,6 +49,8 @@ namespace Tests.Specs.Collisions
             Assert.Equal(FightDigest, log.Digest());
         }
 
+        // Each snapshot shows Link's B slot, which the NES item rules start empty, so this was re-recorded with them
+        [Trait("WillChange", "NesItemRules")]
         [Fact]
         public void APushAndABombAreExactlyAsRecorded()
         {
