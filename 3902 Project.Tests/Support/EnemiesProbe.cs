@@ -75,8 +75,8 @@ namespace Tests.Support
 
         // Link's boomerang's hitbox while it is out, or empty
         public static Rectangle LinksBoomerang(this TestGame game) =>
-            game.Projectiles.Where(projectile => projectile.Owner == ProjectileOwner.Link && Labels.Of(projectile) == "Boomerang")
-                .Select(HitboxOf).FirstOrDefault();
+            game.Projectiles.Where(projectile => projectile.Owner == ProjectileOwner.Link)
+                .Where(projectile => Labels.Of(projectile) == "Boomerang").Select(HitboxOf).FirstOrDefault();
 
         // The blast of a bomb going off, or empty while none is
         public static Rectangle Blast(this TestGame game) =>

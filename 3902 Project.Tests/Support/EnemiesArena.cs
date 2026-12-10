@@ -1,4 +1,3 @@
-using System.Linq;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Player;
@@ -26,6 +25,9 @@ namespace Tests.Support
 
         private const int MostRupees = 99;
 
+        // The middle of the bottom wall
+        private const float DoorwayColumn = (RoomLayout.FloorColumns - 1) / 2f;
+
         // The room's lines: the lines given (its enemies, and any floor), and the bow and the boomerang
         public static string[] RoomWith(params string[] lines)
         {
@@ -41,6 +43,12 @@ namespace Tests.Support
         public static TestGame Alone(string kind, float column, float row, int seed = TestGame.DefaultSeed)
         {
             return InArena(seed, RoomBuilder.Line("Enemy", kind, column, row));
+        }
+
+        // The lines for one enemy, on that floor tile, and a square block on another
+        public static string[] EnemyAndBlock(string kind, float column, float row, int blockColumn, int blockRow)
+        {
+            return [RoomBuilder.Line("Enemy", kind, column, row), .. RoomBuilder.FloorWith('Q', blockColumn, blockRow)];
         }
 
         // Link in an arena made of those lines, its smoke cleared
@@ -64,8 +72,6 @@ namespace Tests.Support
         {
             return game.PutLinkAt(DoorwayColumn, RoomLayout.FloorRows);
         }
-
-        private const float DoorwayColumn = (RoomLayout.FloorColumns - 1) / 2f;
 
         // Link's top-left corner exactly there, in screen pixels
         public static TestGame PutLinkAtPixel(this TestGame game, Vector2 topLeft)
@@ -119,12 +125,5 @@ namespace Tests.Support
             Rectangle box = EnemiesProbe.HitboxOf(enemy);
             return !box.IsEmpty && RoomLayout.FloorBounds.Contains(box);
         }
-
-        public static bool LinkIsOnFloor(this TestGame game) =>
-            RoomLayout.FloorBounds.Contains(game.Link.Collider.GetCollider());
-
-        // The enemies' hitboxes, for the specs that watch them all
-        public static Rectangle[] EnemyBoxes(this TestGame game) =>
-            game.Room.Enemies.Select(EnemiesProbe.HitboxOf).ToArray();
     }
 }

@@ -1,9 +1,7 @@
+using System;
 using System.Linq;
-using Audio;
 using Interfaces;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Input;
-using Player;
 using Rooms;
 using Tests.Support;
 using Xunit;
@@ -12,8 +10,7 @@ namespace Tests.Specs.Enemies
 {
     // Wallmasters hide in the walls. Once one has waited 1 to 3 seconds, and Link is by a wall, it comes out of that
     // wall two tiles along from him, creeps out onto the floor, along the wall four tiles past him, and back in; only
-    // one is out at a time. One that touches Link catches him instead of hurting him, holds him for a second, and
-    // then he is back at the entrance
+    // one is out at a time. (What one does when it touches Link is in WallmasterCatchSpecs)
     public sealed class WallmasterSpecs
     {
         // Where its line puts it doesn't matter
@@ -32,14 +29,14 @@ namespace Tests.Specs.Enemies
         private const int TilesAhead = 2;
         private const int TilesAlong = 4;
 
-        // A second, at 60 frames a second
-        private const int CarryFrames = 60;
+        // A tile out of the wall, less the step it has taken by the time it is first seen; then four tiles along
+        private const int StepsOut = RoomLayout.TileSize / (int)CreepSpeed - 1;
+        private const int StepsAlong = TilesAlong * RoomLayout.TileSize / (int)CreepSpeed;
 
         // Recorded (seed 1): with Link by a wall from the start, it comes out after this many frames
         private const int FramesToComeOut = 164;
 
-        private const string Entrance = "Room01_Entrance";
-        private const string SomewhereElse = "Room02_KeeseWest";
+        private const int Several = 3;
 
         [Fact]
         public void AWallmasterStaysHiddenInTheWallWhileLinkKeepsAwayFromTheWalls()
@@ -61,7 +58,7 @@ namespace Tests.Specs.Enemies
 
             bool[] hidden = game.Record(LongestWait, () => EnemiesProbe.IsHidden(wallmaster));
 
-            Assert.Equal(FramesToComeOut, System.Array.IndexOf(hidden, false));
+            Assert.Equal(FramesToComeOut, Array.IndexOf(hidden, false));
             Assert.InRange(FramesToComeOut, ShortestWait, LongestWait);
         }
 
@@ -92,99 +89,26 @@ namespace Tests.Specs.Enemies
 
             float outOfTheWall = RoomLayout.FloorBounds.Bottom - CreepSpeed;
             Assert.Equal(new Vector2(game.Link.Position.X - TilesAhead * RoomLayout.TileSize, outOfTheWall), path[0]);
-            Assert.Equal(
-                [(new Vector2(0, -CreepSpeed), StepsOut), (new Vector2(CreepSpeed, 0), StepsAlong), (new Vector2(0, CreepSpeed), StepsOut)],
-                Legs(EnemiesTracks.Moves(path)));
+            (Vector2, int)[] legs =
+            [
+                (new Vector2(0, -CreepSpeed), StepsOut),
+                (new Vector2(CreepSpeed, 0), StepsAlong),
+                (new Vector2(0, CreepSpeed), StepsOut)
+            ];
+            Assert.Equal(legs, EnemiesTracks.Legs(EnemiesTracks.Moves(path)));
         }
-
-        // A tile out of the wall, less the step it has taken by the time it is first seen; then four tiles along
-        private const int StepsOut = RoomLayout.TileSize / (int)CreepSpeed - 1;
-        private const int StepsAlong = TilesAlong * RoomLayout.TileSize / (int)CreepSpeed;
 
         // Several Wallmasters, and Link by a wall for thirty seconds
         [Fact]
         public void OnlyOneWallmasterIsOutOfTheWallsAtATime()
         {
-            string[] lines = [.. Enumerable.Repeat(RoomBuilder.Line("Enemy", "Wallmaster", Column, Row), 3)];
+            string[] lines = [.. Enumerable.Repeat(RoomBuilder.Line("Enemy", "Wallmaster", Column, Row), Several)];
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines).PutLinkOutOfReach();
 
-            int[] outAtOnce = game.Record(LongWatchFrames, () => game.Enemies().Count(enemy => !EnemiesProbe.IsHidden(enemy)));
+            int[] outAtOnce = game.Record(LongWatchFrames,
+                () => game.Enemies().Count(enemy => !EnemiesProbe.IsHidden(enemy)));
 
             Assert.Equal(1, outAtOnce.Max());
-        }
-
-        [Fact]
-        public void AWallmasterThatTouchesLinkCatchesHimWithoutHurtingHim()
-        {
-            using TestGame game = EnemiesArena.Alone("Wallmaster", Column, Row);
-            int hearts = game.Link.Health;
-
-            game.StepUntil(() => EnemiesProbe.IsHoldingLink(game.TheEnemy()), LongWatchFrames);
-
-            Assert.Equal("Held", game.LinkState);
-            Assert.Equal(hearts, game.Link.Health);
-            Assert.False(game.Sounds.Played(Sound.LinkHurt));
-        }
-
-        [Fact]
-        public void ACaughtLinkIsHeldWhereTheWallmasterIsAndCantWalkSwingOrUseItems()
-        {
-            using TestGame game = EnemiesArena.Alone("Wallmaster", Column, Row).GiveBombs(1);
-            IEnemy wallmaster = game.TheEnemy();
-            game.StepUntil(() => EnemiesProbe.IsHoldingLink(wallmaster), LongWatchFrames).Step();
-            int mark = game.Sounds.Mark();
-
-            game.Hold(Keys.Left).Step().Press(Keys.Z).Press(Keys.D1).Press(Keys.D3).ReleaseAll();
-
-            Assert.Equal(EnemiesProbe.PositionOf(wallmaster), game.Link.Position);
-            Assert.Equal("Held", game.LinkState);
-            Assert.DoesNotContain(game.Sounds.Requests.Skip(mark), request => request.Name == nameof(Audio.AudioManager.Play));
-        }
-
-        [Fact]
-        public void ASecondAfterItCatchesHimLinkIsBackAtTheEntranceUnhurt()
-        {
-            using TestGame game = EnemiesArena.Alone("Wallmaster", Column, Row);
-            int hearts = game.Link.Health;
-            game.StepUntil(() => EnemiesProbe.IsHoldingLink(game.TheEnemy()), LongWatchFrames);
-            int caught = game.Frame;
-
-            game.StepUntil(() => game.Room.Name == Entrance, CarryFrames + 1);
-
-            Assert.Equal(CarryFrames, game.Frame - caught);
-            Assert.Equal(RoomLayout.EntryPosition(Direction.Down), game.Link.Position);
-            Assert.Equal(hearts, game.Link.Health);
-            Assert.Equal("Standing", game.LinkState);
-            Assert.Equal("Playing", game.State);
-        }
-
-        [Fact]
-        public void LeavingTheRoomWhileCaughtLetsLinkGoAndSendsTheWallmasterBackIntoTheWall()
-        {
-            using TestGame game = EnemiesArena.Alone("Wallmaster", Column, Row);
-            IEnemy wallmaster = game.TheEnemy();
-            game.StepUntil(() => EnemiesProbe.IsHoldingLink(wallmaster), LongWatchFrames);
-
-            game.JumpTo(SomewhereElse);
-
-            Assert.Equal("Standing", game.LinkState);
-            Assert.True(EnemiesProbe.IsHidden(wallmaster));
-            Assert.False(EnemiesProbe.IsHoldingLink(wallmaster));
-        }
-
-        // The straight stretches of a path: each step, and how many times in a row it was taken
-        private static (Vector2 Step, int Times)[] Legs(Vector2[] moves)
-        {
-            System.Collections.Generic.List<(Vector2 Step, int Times)> legs = [];
-            foreach (Vector2 move in moves)
-            {
-                if (legs.Count > 0 && legs[^1].Step == move)
-                    legs[^1] = (move, legs[^1].Times + 1);
-                else
-                    legs.Add((move, 1));
-            }
-
-            return [.. legs];
         }
     }
 }

@@ -104,7 +104,8 @@ namespace Tests.Support
         private static TestGame FireArrow(this TestGame game, IEnemy enemy, Direction side)
         {
             int fired = game.PutLinkBeside(enemy, side).Tap(Keys.D1).RetreatFrom(enemy).Frame;
-            return game.StepUntil(() => game.CountLinks(Arrow) == 0 && game.Frame - fired >= ArrowCooldownFrames, MostFrames);
+            return game.StepUntil(() => game.CountLinks(Arrow) == 0 && game.Frame - fired >= ArrowCooldownFrames,
+                MostFrames);
         }
 
         // An enemy the boomerang only stuns is stunned first, so it is still there when the bomb goes off a second
@@ -119,6 +120,7 @@ namespace Tests.Support
         }
 
         // Facing along the wall beside him, so the sword's wave flies off past the enemy
-        private static Direction Across(Direction side) => side is Direction.Left or Direction.Right ? Direction.Up : Direction.Left;
+        private static Direction Across(Direction side) =>
+            side is Direction.Left or Direction.Right ? Direction.Up : Direction.Left;
     }
 }

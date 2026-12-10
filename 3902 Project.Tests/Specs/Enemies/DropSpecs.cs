@@ -114,8 +114,8 @@ namespace Tests.Specs.Enemies
             game.StepUntil(() => game.Room.IsCleared, Crowd).Step(BurstFrames);
 
             string[] drops = game.ItemsLying();
-            Assert.Equal((CrowdRupees, CrowdHearts, CrowdBombs),
-                (drops.Count(drop => drop == "Rupee"), drops.Count(drop => drop == "Heart"), drops.Count(drop => drop == "BombItem")));
+            int Count(string kind) => drops.Count(drop => drop == kind);
+            Assert.Equal((CrowdRupees, CrowdHearts, CrowdBombs), (Count("Rupee"), Count("Heart"), Count("BombItem")));
         }
 
         [Fact]

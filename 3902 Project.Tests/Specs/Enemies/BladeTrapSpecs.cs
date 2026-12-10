@@ -93,8 +93,8 @@ namespace Tests.Specs.Enemies
         [Fact]
         public void ABladeTrapInTheMiddleChargesUntilABlockStopsItThenSlidesBack()
         {
-            const float TrapColumn = 6, TrapRow = 3, BlockColumn = 9;
-            string[] lines = [RoomBuilder.Line("Enemy", "BladeTrap", TrapColumn, TrapRow), .. RoomBuilder.FloorWith('Q', (int)BlockColumn, (int)TrapRow)];
+            const int TrapColumn = 6, TrapRow = 3, BlockColumn = 9;
+            string[] lines = EnemiesArena.EnemyAndBlock("BladeTrap", TrapColumn, TrapRow, BlockColumn, TrapRow);
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines).PutLinkAt(LastColumn, TrapRow);
             IEnemy trap = game.TheEnemy();
 

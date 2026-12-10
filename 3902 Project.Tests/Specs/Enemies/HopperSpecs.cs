@@ -39,7 +39,7 @@ namespace Tests.Specs.Enemies
         {
             Vector2[] track = Watch("Gel");
 
-            Assert.All(EnemiesTracks.WholeRuns(track).Where(run => run.Moving), run => Assert.Equal(GelHopFrames, run.Frames));
+            Assert.All(Hops(track), hop => Assert.Equal(GelHopFrames, hop.Frames));
             Assert.All(EnemiesTracks.Moves(track), move => Assert.True(IsStill(move) || IsStraight(move, GelSpeed)));
         }
 
@@ -57,7 +57,7 @@ namespace Tests.Specs.Enemies
         {
             Vector2[] track = Watch("Zol");
 
-            Assert.All(EnemiesTracks.WholeRuns(track).Where(run => run.Moving), run => Assert.Equal(ZolHopFrames, run.Frames));
+            Assert.All(Hops(track), hop => Assert.Equal(ZolHopFrames, hop.Frames));
             Assert.All(EnemiesTracks.Moves(track), move => Assert.True(IsStill(move) || IsStraight(move, ZolSpeed)));
         }
 
@@ -78,7 +78,7 @@ namespace Tests.Specs.Enemies
             using TestGame game = EnemiesArena.Alone("Gel", Column, Row).PutLinkOutOfReach();
             IEnemy gel = game.TheEnemy();
             (Vector2 At, Rectangle Box, Vector2 Picture)[] frames = game.Record(WatchFrames,
-                () => (At: EnemiesProbe.PositionOf(gel), Box: EnemiesProbe.HitboxOf(gel), Picture: EnemiesProbe.PictureOffsetOf(gel)));
+                () => (EnemiesProbe.PositionOf(gel), EnemiesProbe.HitboxOf(gel), EnemiesProbe.PictureOffsetOf(gel)));
             bool Resting(int frame) => frames[frame].At == frames[frame - 1].At;
 
             int framesRested = 0;
@@ -98,7 +98,9 @@ namespace Tests.Specs.Enemies
             using TestGame game = EnemiesArena.Alone("Zol", Column, Row).PutLinkOutOfReach();
             IEnemy zol = game.TheEnemy();
 
-            Assert.All(game.Record(WatchFrames, () => EnemiesProbe.PictureOffsetOf(zol)), picture => Assert.Equal(Vector2.Zero, picture));
+            Vector2[] pictures = game.Record(WatchFrames, () => EnemiesProbe.PictureOffsetOf(zol));
+
+            Assert.All(pictures, picture => Assert.Equal(Vector2.Zero, picture));
         }
 
         // Shaken on its second and third frames of rest, sixth and seventh, and so on (but not on its last)
@@ -109,6 +111,9 @@ namespace Tests.Specs.Enemies
             using TestGame game = EnemiesArena.Alone(kind, Column, Row).PutLinkOutOfReach();
             return game.Track(game.TheEnemy(), WatchFrames);
         }
+
+        private static (bool Moving, int Frames)[] Hops(Vector2[] track) =>
+            [.. EnemiesTracks.WholeRuns(track).Where(run => run.Moving)];
 
         private static bool IsStill(Vector2 move) => move == Vector2.Zero;
 

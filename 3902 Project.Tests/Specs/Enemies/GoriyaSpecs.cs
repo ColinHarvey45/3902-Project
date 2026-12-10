@@ -54,7 +54,8 @@ namespace Tests.Specs.Enemies
             IEnemy goriya = game.TheEnemy();
 
             (Vector2 At, Rectangle Thrown)[] frames = game.Record(FirstThrow,
-                () => (EnemiesProbe.PositionOf(goriya), game.EnemyProjectiles().Select(EnemiesProbe.HitboxOf).SingleOrDefault()));
+                () => (EnemiesProbe.PositionOf(goriya),
+                    game.EnemyProjectiles().Select(EnemiesProbe.HitboxOf).SingleOrDefault()));
 
             Vector2 turnedTo = frames[^1].At - frames[^2].At;
             Vector2 fromGoriya = frames[^1].Thrown.Center.ToVector2() - EnemiesProbe.HitboxOf(goriya).Center.ToVector2();
@@ -77,7 +78,8 @@ namespace Tests.Specs.Enemies
         public void AGoriyaTurnsAndThrowsAsOftenAsRecorded()
         {
             (Vector2 At, int Out)[] frames = WatchTheGoriya(magic: false);
-            Vector2[] walking = [.. EnemiesTracks.Moves([.. frames.Select(frame => frame.At)]).Where(move => move != Vector2.Zero)];
+            Vector2[] moves = EnemiesTracks.Moves([.. frames.Select(frame => frame.At)]);
+            Vector2[] walking = [.. moves.Where(move => move != Vector2.Zero)];
 
             int turns = Enumerable.Range(1, walking.Length - 1).Count(step => walking[step] != walking[step - 1]);
             int throws = Enumerable.Range(1, frames.Length - 1).Count(frame => frames[frame].Out > frames[frame - 1].Out);

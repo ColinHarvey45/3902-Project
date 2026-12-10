@@ -60,7 +60,7 @@ namespace Tests.Specs.Enemies
         public void HeTurnsBackEarlyWhenHePacesIntoABlock()
         {
             const int NearBlockColumn = 6;
-            string[] lines = [RoomBuilder.Line("Enemy", "Aquamentus", Column, Row), .. RoomBuilder.FloorWith('Q', NearBlockColumn, BlockRow)];
+            string[] lines = EnemiesArena.EnemyAndBlock("Aquamentus", Column, Row, NearBlockColumn, BlockRow);
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines).PutLinkOutOfReach();
             float blockRight = game.SolidBlockBoxes().Single().Right;
 
@@ -78,7 +78,8 @@ namespace Tests.Specs.Enemies
 
             game.Step(WatchFrames);
 
-            int[] roars = [.. game.Sounds.Requests.Where(request => request.IsPlay(Sound.BossScream)).Select(request => request.Frame - appeared)];
+            int[] roars = [.. game.Sounds.Requests.Where(request => request.IsPlay(Sound.BossScream))
+                .Select(request => request.Frame - appeared)];
             Assert.Equal(Enumerable.Range(0, WatchFrames / RoarFrames).Select(roar => 1 + roar * RoarFrames), roars);
         }
 
@@ -89,8 +90,10 @@ namespace Tests.Specs.Enemies
 
             int[] fireballs = game.Record(WatchFrames, () => game.EnemyProjectiles().Length);
 
-            int[] breaths = [.. Enumerable.Range(1, WatchFrames).Where(frame => fireballs[frame] - fireballs[frame - 1] == Fireballs)];
-            Assert.Equal(Enumerable.Range(0, breaths.Length).Select(breath => FirstBreath + breath * BreathFrames), breaths);
+            int[] breaths = [.. Enumerable.Range(1, WatchFrames)
+                .Where(frame => fireballs[frame] - fireballs[frame - 1] == Fireballs)];
+            Assert.Equal(Enumerable.Range(0, breaths.Length).Select(breath => FirstBreath + breath * BreathFrames),
+                breaths);
             Assert.Equal((WatchFrames - FirstBreath) / BreathFrames + 1, breaths.Length);
         }
 
@@ -105,10 +108,12 @@ namespace Tests.Specs.Enemies
 
             Vector2[] flown = [.. Corners(game.Step(OneSecond)).Zip(start, (end, begin) => end - begin)];
 
-            Assert.All(start, corner => Assert.True(Vector2.Distance(mouth, corner) <= FireballSpeed / OneSecond + Rounding));
+            float firstFrame = FireballSpeed / OneSecond;
+            Assert.All(start, corner => Assert.True(Vector2.Distance(mouth, corner) <= firstFrame + Rounding));
             Vector2 fanned = Vector2.Normalize(new Vector2(-1, Spread)) * FireballSpeed;
             Vector2[] expected = [new Vector2(fanned.X, -fanned.Y), new Vector2(-FireballSpeed, 0), fanned];
-            Assert.All(expected.Zip(flown), pair => Assert.True(Vector2.Distance(pair.First, pair.Second) <= Rounding, $"{pair}"));
+            Assert.All(expected.Zip(flown),
+                pair => Assert.True(Vector2.Distance(pair.First, pair.Second) <= Rounding, $"{pair}"));
         }
 
         [Fact]
@@ -127,7 +132,7 @@ namespace Tests.Specs.Enemies
         [Fact]
         public void AFireballThatReachesABlockIsGone()
         {
-            string[] lines = [RoomBuilder.Line("Enemy", "Aquamentus", Column, Row), .. RoomBuilder.FloorWith('Q', BlockColumn, BlockRow)];
+            string[] lines = EnemiesArena.EnemyAndBlock("Aquamentus", Column, Row, BlockColumn, BlockRow);
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines).PutLinkOutOfReach();
             Rectangle block = game.SolidBlockBoxes().Single();
 

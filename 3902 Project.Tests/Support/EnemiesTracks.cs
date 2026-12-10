@@ -58,6 +58,21 @@ namespace Tests.Support
             return runs.Length < 2 ? [] : runs[1..^1];
         }
 
+        // The straight stretches of a path: each step taken, and how many times in a row
+        public static (Vector2 Step, int Times)[] Legs(Vector2[] moves)
+        {
+            List<(Vector2 Step, int Times)> legs = [];
+            foreach (Vector2 move in moves)
+            {
+                if (legs.Count > 0 && legs[^1].Step == move)
+                    legs[^1] = (move, legs[^1].Times + 1);
+                else
+                    legs.Add((move, 1));
+            }
+
+            return [.. legs];
+        }
+
         // How many frames go by until it first moves (none if it moves in the first one); -1 if it never does
         public static int FramesUntilItMoves(Vector2[] track)
         {

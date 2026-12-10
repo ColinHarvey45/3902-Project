@@ -74,7 +74,7 @@ namespace Tests.Specs.Enemies
         [Fact]
         public void AGoriyaKnockedTowardsABlockStopsAgainstIt()
         {
-            string[] lines = [RoomBuilder.Line("Enemy", "Goriya", NearBlockColumn, Row), .. RoomBuilder.FloorWith('Q', BlockColumn, (int)Row)];
+            string[] lines = EnemiesArena.EnemyAndBlock("Goriya", NearBlockColumn, Row, BlockColumn, (int)Row);
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines).ArmLink();
             IEnemy goriya = game.TheEnemy();
             game.ThrowBoomerang(goriya, Direction.Right).Step(BoomerangReachFrames);
@@ -83,7 +83,8 @@ namespace Tests.Specs.Enemies
             float hitAtY = EnemiesProbe.PositionOf(goriya).Y;
             game.Step(KnockbackFrames);
 
-            Assert.Equal(new Vector2(RoomLayout.TilePosition(BlockColumn + 1, Row).X, hitAtY), EnemiesProbe.PositionOf(goriya));
+            Vector2 againstTheBlock = new(RoomLayout.TilePosition(BlockColumn + 1, Row).X, hitAtY);
+            Assert.Equal(againstTheBlock, EnemiesProbe.PositionOf(goriya));
         }
 
         [Fact]

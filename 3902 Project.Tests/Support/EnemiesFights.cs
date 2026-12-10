@@ -18,9 +18,15 @@ namespace Tests.Support
         // Far longer than any enemy takes to stop flashing, or a Wallmaster to come out of the wall
         private const int MostFramesToWait = 900;
 
+        // Far more than a boomerang thrown from beside an enemy takes to reach it
+        private const int MostFramesToReach = 30;
+
         // By the middle of the bottom wall, where a Wallmaster comes out for Link
         private const float LureColumn = (RoomLayout.FloorColumns - 1) / 2f;
         private const float LureRow = RoomLayout.FloorRows - 1;
+
+        // Between the edge of Link's tile and his hitbox
+        private const int LinkInset = 8; // pixels
 
         // Strikes enemy with weapon until it is gone from the room; how many blows hurt or killed it
         public static int HitsToKill(this TestGame game, IEnemy enemy, string weapon)
@@ -69,7 +75,8 @@ namespace Tests.Support
             }
         }
 
-        private static bool IsHittable(IEnemy enemy) => !EnemiesProbe.IsFlashing(enemy) && EnemiesArena.IsOnFloor(enemy);
+        private static bool IsHittable(IEnemy enemy) =>
+            !EnemiesProbe.IsFlashing(enemy) && EnemiesArena.IsOnFloor(enemy);
 
         private static Vector2 MotionOverAFrame(TestGame game, IEnemy enemy)
         {
@@ -83,7 +90,8 @@ namespace Tests.Support
         public static TestGame SwingAt(this TestGame game, IEnemy enemy)
         {
             Vector2 motion = game.WaitUntilHittable(enemy);
-            return game.PutLinkBeside(enemy, SideBehind(enemy, motion)).Hold(Keys.Z).Step().Release(Keys.Z).RetreatFrom(enemy);
+            return game.PutLinkBeside(enemy, SideBehind(enemy, motion))
+                .Hold(Keys.Z).Step().Release(Keys.Z).RetreatFrom(enemy);
         }
 
         // Throws Link's boomerang (the magic one, if magic) from behind the enemy as soon as it can be hurt, and runs
@@ -99,13 +107,11 @@ namespace Tests.Support
             return enemy;
         }
 
-        // Far more than a boomerang thrown from beside an enemy takes to reach it
-        private const int MostFramesToReach = 30;
-
         // Every hurt or dying cry an enemy has made since mark
         public static int HitsHeardSince(TestGame game, int mark)
         {
-            return game.Sounds.CountPlayedSince(mark, Sound.EnemyHit) + game.Sounds.CountPlayedSince(mark, Sound.BossHit)
+            return game.Sounds.CountPlayedSince(mark, Sound.EnemyHit)
+                + game.Sounds.CountPlayedSince(mark, Sound.BossHit)
                 + game.Sounds.CountPlayedSince(mark, Sound.EnemyDie);
         }
 
@@ -128,7 +134,5 @@ namespace Tests.Support
                 : box.Right + EnemiesArena.Gap - LinkInset;
             return EnemiesArena.FitsOnFloor(new Vector2(x, RoomLayout.FloorBounds.Top));
         }
-
-        private const int LinkInset = 8; // pixels, between Link's tile and his hitbox
     }
 }

@@ -36,8 +36,7 @@ namespace Tests.Specs.Enemies
         [MemberData(nameof(Walkers))]
         public void AnEnemyNeverOverlapsABlockOrTheWalls(string kind)
         {
-            using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, [RoomBuilder.Line("Enemy", kind, 0, 0), .. Pillars])
-                .PutLinkOutOfReach();
+            using TestGame game = AmongThePillars(kind);
             IEnemy enemy = game.TheEnemy();
             Rectangle[] blocks = game.SolidBlockBoxes();
 
@@ -51,8 +50,7 @@ namespace Tests.Specs.Enemies
         [Fact]
         public void AKeeseFliesOverTheBlocks()
         {
-            using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, [RoomBuilder.Line("Enemy", "Keese", 0, 0), .. Pillars])
-                .PutLinkOutOfReach();
+            using TestGame game = AmongThePillars("Keese");
             IEnemy keese = game.TheEnemy();
             Rectangle[] blocks = game.SolidBlockBoxes();
 
@@ -67,12 +65,17 @@ namespace Tests.Specs.Enemies
         public void AnEnemyPutOnABlockAppearsOnTheTileAboveIt(string kind)
         {
             const int Column = 6, Row = 3;
-            string[] lines = [RoomBuilder.Line("Enemy", kind, Column, Row), .. RoomBuilder.FloorWith('Q', Column, Row)];
+            string[] lines = EnemiesArena.EnemyAndBlock(kind, Column, Row, Column, Row);
 
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines);
 
             Assert.Equal(RoomLayout.TilePosition(Column, Row - 1), EnemiesProbe.PositionOf(game.TheEnemy()));
         }
+
+        // The enemy in the top-left corner of the room of pillars, and Link out of its reach
+        private static TestGame AmongThePillars(string kind) =>
+            EnemiesArena.InArena(TestGame.DefaultSeed, [RoomBuilder.Line("Enemy", kind, 0, 0), .. Pillars])
+                .PutLinkOutOfReach();
 
         // The floor an enemy takes up: its hitbox, grown about its middle to a whole tile
         private static Rectangle TileTakenUp(IEnemy enemy)

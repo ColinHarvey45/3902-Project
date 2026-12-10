@@ -24,6 +24,10 @@ namespace Tests.Specs.Enemies
 
         // It lands on the last frame of its flight, and then rests for a second more
         private const int StillFrames = 61;
+        private const int RestFrames = 60;
+
+        // 0.4 seconds of flight
+        private const int TurnFrames = 24;
 
         // The speed it should have each frame, as the game works it out in floating point
         private const float Tolerance = 0.001f; // pixels per frame
@@ -60,7 +64,8 @@ namespace Tests.Specs.Enemies
         [Fact]
         public void AKeeseRestsForASecondBetweenFlights()
         {
-            (bool Moving, int Frames)[] rests = [.. EnemiesTracks.WholeRuns(Watch(TestGame.DefaultSeed)).Where(run => !run.Moving)];
+            (bool Moving, int Frames)[] runs = EnemiesTracks.WholeRuns(Watch(TestGame.DefaultSeed));
+            (bool Moving, int Frames)[] rests = [.. runs.Where(run => !run.Moving)];
 
             Assert.NotEmpty(rests);
             Assert.All(rests, rest => Assert.Equal(StillFrames, rest.Frames));
@@ -76,12 +81,30 @@ namespace Tests.Specs.Enemies
             Assert.Equal(Directions, headings.Length);
         }
 
+        // Its turning clock only runs while it flies (each flight is 180 frames, each rest 60), and it turns (perhaps
+        // the same way again) on every 24th frame of flight; it also turns when it reaches the edge of the floor
+        [Fact]
+        public void AKeeseOnlyEverTurnsEveryFourTenthsOfASecondOfFlightOrAtTheEdgeOfTheFloor()
+        {
+            Vector2[] track = Watch(TestGame.DefaultSeed);
+            Vector2[] moves = EnemiesTracks.Moves(track);
+
+            int[] turns = [.. Enumerable.Range(1, moves.Length - 1)
+                .Where(frame => moves[frame] != Vector2.Zero && moves[frame - 1] != Vector2.Zero)
+                .Where(frame => Heading(moves[frame]) != Heading(moves[frame - 1]))];
+
+            Assert.NotEmpty(turns);
+            Assert.All(turns, frame => Assert.True(
+                (FramesFlown(frame) + 1) % TurnFrames == 0 || IsNearTheEdge(track[frame]), $"turned on {frame}"));
+        }
+
         // Blocks change nothing: with the same random numbers it flies exactly the same way over them as over an
         // empty floor
         [Fact]
         public void AKeeseFliesOverBlocksAsIfTheyWerentThere()
         {
-            string[] floorOfBlocks = [.. Enumerable.Repeat("Floor," + new string('Q', RoomLayout.FloorColumns), RoomLayout.FloorRows)];
+            string rowOfBlocks = "Floor," + new string('Q', RoomLayout.FloorColumns);
+            string[] floorOfBlocks = [.. Enumerable.Repeat(rowOfBlocks, RoomLayout.FloorRows)];
 
             Assert.Equal(Watch(TestGame.DefaultSeed), Watch(TestGame.DefaultSeed, floorOfBlocks));
         }
@@ -95,6 +118,18 @@ namespace Tests.Specs.Enemies
         }
 
         private static float[] Speeds(Vector2[] track) => [.. EnemiesTracks.Moves(track).Select(move => move.Length())];
+
+        // How many frames it had flown before this one (it starts flying on the first)
+        private static int FramesFlown(int frame) =>
+            frame / (FlightFrames + RestFrames) * FlightFrames + frame % (FlightFrames + RestFrames);
+
+        // Within a step of the furthest its top-left corner goes on the floor
+        private static bool IsNearTheEdge(Vector2 at)
+        {
+            Rectangle floor = RoomLayout.FloorBounds;
+            return at.X - floor.Left < TopSpeed || floor.Right - RoomLayout.TileSize - at.X < TopSpeed
+                || at.Y - floor.Top < TopSpeed || floor.Bottom - RoomLayout.TileSize - at.Y < TopSpeed;
+        }
 
         // Which way a move went, to the nearest thousandth
         private static Vector2 Heading(Vector2 move)

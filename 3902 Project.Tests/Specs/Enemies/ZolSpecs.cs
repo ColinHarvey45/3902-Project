@@ -94,7 +94,7 @@ namespace Tests.Specs.Enemies
         [Fact]
         public void AGelThatLandsOnABlockIsPushedOffItAtOnce()
         {
-            string[] lines = [RoomBuilder.Line("Enemy", "Zol", Column, Row), .. RoomBuilder.FloorWith('Q', (int)Column + 1, (int)Row)];
+            string[] lines = EnemiesArena.EnemyAndBlock("Zol", Column, Row, (int)Column + 1, (int)Row);
             using TestGame game = EnemiesArena.InArena(TestGame.DefaultSeed, lines).ArmLink();
             IEnemy zol = game.TheEnemy();
             game.ThrowBoomerang(zol, Direction.Left)

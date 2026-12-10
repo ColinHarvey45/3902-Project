@@ -24,7 +24,9 @@ namespace Tests.Specs.Enemies
         private static readonly int RightmostX = RoomLayout.FloorBounds.Right - RoomLayout.TileSize;
         private static readonly int LowestY = RoomLayout.FloorBounds.Bottom - RoomLayout.TileSize;
 
-        private static readonly Vector2[] FourWays = [Vector2.Zero, Vector2.UnitX, -Vector2.UnitX, Vector2.UnitY, -Vector2.UnitY];
+        // Standing still (a Goriya waiting for its boomerang), or a pixel one of the four ways
+        private static readonly Vector2[] FourWays =
+            [Vector2.Zero, Vector2.UnitX, -Vector2.UnitX, Vector2.UnitY, -Vector2.UnitY];
 
         public static TheoryData<string> Wanderers { get; } = ["Stalfos", "Goriya", "BlueGoriya"];
 
@@ -63,10 +65,12 @@ namespace Tests.Specs.Enemies
             int[] turns = [.. Enumerable.Range(1, moves.Length - 1).Where(frame => moves[frame] != moves[frame - 1])];
 
             Assert.NotEmpty(turns);
-            Assert.All(turns, frame => Assert.True((frame + 1) % TurnFrames == 0 || IsAtTheEdge(track[frame]), $"turned on {frame}"));
+            Assert.All(turns,
+                frame => Assert.True((frame + 1) % TurnFrames == 0 || IsAtTheEdge(track[frame]), $"turned on {frame}"));
         }
 
         private static bool IsAtTheEdge(Vector2 at) =>
-            at.X == RoomLayout.FloorBounds.Left || at.X == RightmostX || at.Y == RoomLayout.FloorBounds.Top || at.Y == LowestY;
+            at.X == RoomLayout.FloorBounds.Left || at.X == RightmostX
+            || at.Y == RoomLayout.FloorBounds.Top || at.Y == LowestY;
     }
 }
