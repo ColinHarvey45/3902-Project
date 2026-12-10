@@ -113,7 +113,7 @@ namespace Tests.Specs.Enemies
 
             game.SwingAt(game.TheEnemy()).Step(BurstFrames);
 
-            Assert.Empty(game.ItemsLying());
+            Assert.Empty(game.LabelsOfItemsLying());
             Assert.False(game.Room.IsCleared);
         }
 

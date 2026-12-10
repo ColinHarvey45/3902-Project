@@ -47,7 +47,7 @@ namespace Tests.Specs.Enemies
 
             game.SwingAt(game.TheEnemy()).Step(BurstFrames);
 
-            Assert.Equal(drop == Nothing ? [] : [drop], game.ItemsLying());
+            Assert.Equal(drop == Nothing ? [] : [drop], game.LabelsOfItemsLying());
         }
 
         [Fact]
@@ -56,7 +56,7 @@ namespace Tests.Specs.Enemies
             using TestGame game = EnemiesArena.Alone("Stalfos", Column, Row, seed: 9).ArmLink();
             game.SwingAt(game.TheEnemy());
 
-            int[] lying = game.Record(BurstFrames, () => game.ItemsLying().Length);
+            int[] lying = game.Record(BurstFrames, () => game.LabelsOfItemsLying().Length);
 
             Assert.All(lying.Take(BurstFrames), count => Assert.Equal(0, count));
             Assert.Equal(1, lying[BurstFrames]);
@@ -79,11 +79,11 @@ namespace Tests.Specs.Enemies
         public void AStalfosCarryingAKeyLeavesTheKeyAndNothingElse(int seed)
         {
             using TestGame game = EnemiesArena.InArena(seed, "Enemy,Stalfos,6,3,Key").ArmLink();
-            Assert.Empty(game.ItemsLying());
+            Assert.Empty(game.LabelsOfItemsLying());
 
             game.SwingAt(game.TheEnemy()).Step(BurstFrames);
 
-            Assert.Equal(["Key"], game.ItemsLying());
+            Assert.Equal(["Key"], game.LabelsOfItemsLying());
         }
 
         // A Keese starts over a block (Keese fly over them), carrying a key, and is killed at once
@@ -113,7 +113,7 @@ namespace Tests.Specs.Enemies
             game.PutLinkBeside(first, Direction.Left).Press(Keys.D3).RetreatFrom(first);
             game.StepUntil(() => game.Room.IsCleared, Crowd).Step(BurstFrames);
 
-            string[] drops = game.ItemsLying();
+            string[] drops = game.LabelsOfItemsLying();
             int Count(string kind) => drops.Count(drop => drop == kind);
             Assert.Equal((CrowdRupees, CrowdHearts, CrowdBombs), (Count("Rupee"), Count("Heart"), Count("BombItem")));
         }
@@ -125,7 +125,7 @@ namespace Tests.Specs.Enemies
             int mark = game.Sounds.Mark();
             game.SwingAt(game.TheEnemy());
 
-            string[][] lying = game.Record(BurstFrames, game.ItemsLying);
+            string[][] lying = game.Record(BurstFrames, game.LabelsOfItemsLying);
 
             Assert.All(lying.Take(BurstFrames), items => Assert.Empty(items));
             Assert.Equal(["Key"], lying[BurstFrames]);

@@ -3,8 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Enemies;
-using Enemies.Bosses;
-using Enemies.Traps;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Projectiles;
@@ -29,14 +27,12 @@ namespace Tests.Support
 
         public static bool IsInRoom(this TestGame game, IEnemy enemy) => game.Room.Enemies.Contains(enemy);
 
-        // Its top-left corner. Every enemy has one, but each kind keeps its own (as in Probe/RoomSnapshot)
+        // Its top-left corner, which every enemy keeps in the Enemy base class (as in Probe/RoomSnapshot)
         public static Vector2 PositionOf(IEnemy enemy)
         {
             return enemy switch
             {
-                WanderingEnemy wanderer => wanderer.Position,
-                BladeTrap trap => trap.Position,
-                Aquamentus boss => boss.Position,
+                Enemy withPosition => withPosition.Position,
                 _ => throw new KeyNotFoundException($"The enemy probe doesn't know where a {Labels.Of(enemy)} is")
             };
         }
@@ -84,7 +80,7 @@ namespace Tests.Support
                 .Select(HitboxOf).FirstOrDefault();
 
         // The labels of the items lying in the room, in the room's order
-        public static string[] ItemsLying(this TestGame game) => game.Room.Items.Select(Labels.Of).ToArray();
+        public static string[] LabelsOfItemsLying(this TestGame game) => game.Room.Items.Select(Labels.Of).ToArray();
 
         public static Rectangle[] ItemBoxes(this TestGame game) =>
             game.Room.Items.Select(item => item.Collider.GetCollider()).ToArray();
