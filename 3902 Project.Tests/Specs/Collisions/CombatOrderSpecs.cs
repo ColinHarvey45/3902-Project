@@ -73,7 +73,7 @@ namespace Tests.Specs.Collisions
         {
             using TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, "Enemy,Aquamentus,5,2.5"]);
             CollisionsEnemy aquamentus = CollisionsEnemy.At(game, 0);
-            game.PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D1);
+            game.GiveBow().PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D1);
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow");
 
             game.StepUntil(() => !arrow.IsFlying, MostFrames);

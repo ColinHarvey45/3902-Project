@@ -8,7 +8,7 @@ using Xunit;
 namespace Tests.Specs.Projectiles
 {
     // What stops an arrow: solid blocks (but not the tiles Link walks over), and the first enemy it reaches, which
-    // loses 2 health. Link fires them before he has found the bow, which will change
+    // loses 2 health. Link has found the bow in each, with rupees to pay for the arrows
     [Trait("WillChange", "NesItemRules")]
     public sealed class ArrowHitSpecs
     {
@@ -44,7 +44,7 @@ namespace Tests.Specs.Projectiles
         {
             using TestGame game = TestGame.InRoom(
                 [.. CollisionsRooms.WalledIn, .. CollisionsRooms.OneBlock(block, BlockColumn, Row)]);
-            game.PutLinkAt(LinkColumn, Row).Face(Direction.Right).Press(Keys.D1);
+            game.GiveBow().PutLinkAt(LinkColumn, Row).Face(Direction.Right).Press(Keys.D1);
 
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow").FollowUntilGone(MostFrames);
 
@@ -55,7 +55,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void AnArrowHurtsOnlyTheFirstEnemyItReachesAndIsUsedUp()
         {
-            using TestGame game = TestGame.InRoom([.. Corridor, "Enemy,Goriya,4,3", "Enemy,Goriya,8,3"]);
+            using TestGame game = TestGame.InRoom([.. Corridor, "Enemy,Goriya,4,3", "Enemy,Goriya,8,3"]).GiveBow();
             CollisionsEnemy nearer = CollisionsEnemy.At(game, 0);
             CollisionsEnemy further = CollisionsEnemy.At(game, 1);
             game.PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D1);
@@ -71,7 +71,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void AnArrowKillsAStalfosAndGoesNoFurther()
         {
-            using TestGame game = TestGame.InRoom([.. Corridor, "Enemy,Stalfos,6,3"]);
+            using TestGame game = TestGame.InRoom([.. Corridor, "Enemy,Stalfos,6,3"]).GiveBow();
             Rectangle stalfos = CollisionsEnemy.At(game, 0).Box;
             game.PutLinkAt(LinkColumn, Row).Face(Direction.Right).Press(Keys.D1);
 
@@ -86,7 +86,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void AnArrowFliesStraightThroughABladeTrap()
         {
-            using TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, "Enemy,BladeTrap,8,3"]);
+            using TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, "Enemy,BladeTrap,8,3"]).GiveBow();
             game.PutLinkAt(LinkColumn, Row).Face(Direction.Right).Press(Keys.D1);
 
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow").FollowUntilGone(MostFrames);
@@ -100,7 +100,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void AnArrowFliesPastTheOldMan()
         {
-            using TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, "Npc,OldMan,6,3"]);
+            using TestGame game = TestGame.InRoom([.. CollisionsRooms.WalledIn, "Npc,OldMan,6,3"]).GiveBow();
             game.PutLinkAt(LinkColumn, Row).Face(Direction.Right).Press(Keys.D1);
 
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow").FollowUntilGone(MostFrames);

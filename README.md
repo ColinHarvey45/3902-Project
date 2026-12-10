@@ -28,7 +28,7 @@ Sprint 5 extends the game, with topics from the sprint's list:
 
 ## Building and running
 
-Open `3902 Project.slnx` in Visual Studio and run it, or run `dotnet run --project "3902 Project"` from this folder. The game opens in a 1024 x 928 window: the HUD (224 pixels high) above one dungeon room (1024 x 704). Link starts just inside the entrance, with 3 hearts (of the 6 the HUD has room for) and no rupees, keys or bombs.
+Open `3902 Project.slnx` in Visual Studio and run it, or run `dotnet run --project "3902 Project"` from this folder. The game opens in a 1024 x 928 window: the HUD (224 pixels high) above one dungeon room (1024 x 704). Link starts just inside the entrance, with 3 hearts (of the 6 the HUD has room for), no rupees, keys or bombs, and nothing in his B slot; he has to find the bow and the boomerang before he can use them, as in the NES.
 
 The room files in `3902 Project/Levels/Dungeon1/` are copied next to the game when it is built. If a room file has a mistake, the game stops with a message naming the file, the line and what is wrong.
 
@@ -39,10 +39,10 @@ The room files in `3902 Project/Levels/Dungeon1/` are copied next to the game wh
 |---|---|
 | W A S D or arrow keys | Walk up, left, down, right. Link only walks in four directions; if two are held, up/down wins over left/right. If he only just catches the corner of a block, he slides round it |
 | Z or N | Swing the sword. Link can't move or use items until the swing finishes. Keep holding it to charge the sword: once he flashes (after about 0.7 seconds), let go for a spin attack and a sword wave |
-| 1 | Fire an arrow (one every half second) |
-| 2 | Throw the boomerang (the magic one, once he has it). Only one can be out at a time; it comes back to Link |
-| 3 | Drop a bomb on the tile in front of Link. It explodes after about a second, and hurts Link too if he is in the blast. Each one uses up a bomb |
-| X or B | Use the item in Link's B slot (bombs to start with; chosen on the inventory screen) |
+| 1 | Fire an arrow, once Link has found the bow (one every half second). Each arrow costs a rupee; with none, nothing happens |
+| 2 | Throw the boomerang, once Link has found it (the magic one, once he has that). Only one can be out at a time; it comes back to Link |
+| 3 | Drop a bomb on the tile in front of Link, once he has some. It explodes after about a second, and hurts Link too if he is in the blast. Each one uses up a bomb |
+| X or B | Use the item in Link's B slot. It starts empty, as in the NES, and the first item he finds goes into it; after that it is chosen on the inventory screen |
 | E | Hurt Link, for testing: he loses a heart, flashes for a second and is knocked back a little |
 
 The number keys on the numpad work too. While a Wallmaster is holding Link, he can't walk, swing his sword or use items.
@@ -51,7 +51,7 @@ The number keys on the numpad work too. While a Wallmaster is holding Link, he c
 | Key | Action |
 |---|---|
 | Space | Pause: everything stops, with "PAUSED" over the room. Space again carries on |
-| F | Open the inventory screen. The arrow keys move the cursor over Link's items, G puts the one under the cursor in his B slot, and F goes back to the game |
+| F | Open the inventory screen. It only shows the items Link has found (the boomerang, bombs and the bow). The arrow keys move the cursor over them, G puts the one under the cursor in his B slot, and F goes back to the game. Before he has found any there is no cursor, and G does nothing |
 | M | Mute or unmute the music. The sound effects still play |
 | Enter | On the game over or win screen: play the level again |
 | R | Start the level again at any time: every room is reloaded from its file, and Link is back at the entrance with 3 hearts |
@@ -169,14 +169,18 @@ Door kinds: `OpenDoor`, `KeyholeLockedDoor` (opened with a key), `DiamondLockedD
 |---|---|
 | Heart | One more heart, up to 6 |
 | Heart container | Fills all 6 hearts |
-| Rupee | One more rupee |
-| Bombs | Four more bombs |
+| Rupee | One more rupee. Each arrow costs one |
+| Bombs | Four more bombs. The first ones Link finds let him use bombs |
 | Key | One more key |
 | Map | The dungeon's rooms appear on the HUD's map (until then it only shows where Link is), and the map is shown on the inventory screen |
 | Compass | The boss's room blinks red on the HUD's map, and the compass is shown on the inventory screen |
-| Magic boomerang | Link's boomerang becomes magic, flying right across the room, and so do the Goriyas' boomerangs |
+| Bow | Link can fire arrows (1), a rupee each. The bow comes with arrows, as there is no shop to buy them in |
+| Boomerang | Link can throw the boomerang (2) |
+| Magic boomerang | Link can throw the boomerang, which is now magic, flying right across the room, and so are the Goriyas' boomerangs |
 | Triforce piece | Wins the game |
-| Bow, boomerang, clock, fairy | Nothing yet (see Differences) |
+| Clock, fairy | Nothing yet (see Differences) |
+
+The first of the bow, the boomerang and bombs that Link finds goes into his empty B slot, as in the NES.
 
 ## Sound
 
@@ -220,7 +224,7 @@ These are deliberate, or left for later:
 - **Hearts Link picks up fill all 6 of his hearts**, from the 3 he starts with, and a heart container fills them all. In the NES a heart only gives back one he has lost, and a heart container adds one more.
 - **The spin attack, the sword wave, the magic boomerang, the blue Goriyas and room 19 aren't in the NES's first dungeon**; they are this sprint's additions (the spin attack comes from later Zelda games).
 - **There is no overworld**, so the entrance's bottom door doesn't lead anywhere.
-- **Link can fire arrows and throw the boomerang from the start**, before he has found the bow or the boomerang, and arrows don't cost rupees. Picking up the bow, boomerang, clock or fairy does nothing.
+- **The bow comes with arrows**, as there is no shop to buy them in; each arrow still costs a rupee, as in the NES. Picking up the clock or the fairy does nothing.
 - **The compass marks the boss's room** on the HUD's map, instead of the triforce's room next door.
 - **An enemy carrying a key doesn't show it**; the key only appears when the enemy dies.
 - **Aquamentus always breathes his fireballs to the left**, in a spread of three, instead of aiming them at Link.
@@ -275,7 +279,7 @@ What we looked into but haven't done:
 - **A title screen and start menu.** The NES title screen is already on a sprite sheet we have (`TLOZTitleScreen-transparent.png`), and a title state fits into the game state machine.
 - **The overworld**, from `TLOZOverworld-transparent.png`, so the entrance's bottom door leads somewhere. Overworld screens could use the same room files with a new kind of `Tiles` line.
 - **Settings from a file** (Link's speed, damage, drop chances), so the game can be tuned without recompiling. The numbers are already named in one place each, so this means loading them instead.
-- **Fixing the differences above:** finding the bow and boomerang before using them, Aquamentus aiming at Link, and drops disappearing.
+- **Fixing the differences above:** Aquamentus aiming at Link, and drops disappearing.
 - **A gamepad controller**, as another `IController`, so the game can be played with a controller as well as the keyboard.
 
 ## Tools and processes

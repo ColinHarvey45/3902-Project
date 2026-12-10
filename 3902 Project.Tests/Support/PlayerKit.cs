@@ -1,9 +1,8 @@
 namespace Tests.Support
 {
     // Rooms for the specs about Link, and Link set up in them as a player would have him by then: having picked up
-    // the bow, the boomerang and a pack of bombs, with rupees to spare. Picking up the bow and the boomerang does
-    // nothing yet, but the specs that fire arrows and throw the boomerang keep meaning the same once Link can only use
-    // what he has found and each arrow costs a rupee (see the "WillChange" specs)
+    // the bow, the boomerang and a pack of bombs, with rupees to spare, as he can only use what he has found and each
+    // arrow costs a rupee
     internal static class PlayerKit
     {
         // Where Link starts in a spec room: the floor tile just inside the bottom wall, as in TestGame.InRoom

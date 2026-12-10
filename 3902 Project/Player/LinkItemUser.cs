@@ -6,11 +6,13 @@ using System;
 
 namespace Player
 {
-    // Fires Link's arrows, throws his boomerang and places his bombs, keeping to the rules for each: a cooldown
-    // between arrows, one boomerang out at a time, and a bomb used up each time
+    // Fires Link's arrows, throws his boomerang and places his bombs, keeping to the rules for each, which are the
+    // NES's: only an item he has found, a rupee for each arrow (and a cooldown between them), one boomerang out at a
+    // time, and a bomb used up each time
     internal sealed class LinkItemUser(Link link, ProjectileManager projectiles)
     {
         private const float ArrowCooldown = 0.5f; // seconds until he can fire another arrow
+        private const int ArrowCost = 1; // rupees
         private static readonly Vector2 BombTileOffset = new(16, 4); // centres the 8x14 bomb inside its tile
 
         private float arrowCooldownLeft;
@@ -25,6 +27,8 @@ namespace Player
 
         public void Use(SecondaryItem item)
         {
+            if (!link.Inventory.HasFound(item)) return;
+
             switch (item)
             {
                 case SecondaryItem.Arrow:
@@ -39,9 +43,10 @@ namespace Player
             }
         }
 
+        // With no rupees to pay for it, no arrow is fired
         private void FireArrow()
         {
-            if (arrowCooldownLeft > 0) return;
+            if (arrowCooldownLeft > 0 || !link.Inventory.TrySpendRupees(ArrowCost)) return;
 
             arrowCooldownLeft = ArrowCooldown;
             projectiles.Add(ProjectileFactory.CreateArrow(link.Center, link.Facing));

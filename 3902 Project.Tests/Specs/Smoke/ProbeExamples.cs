@@ -24,9 +24,9 @@ namespace Tests.Specs.Smoke
             typeof(IProjectile), typeof(IItem), typeof(IBlock)
         ];
 
-        // Recorded from the game as it was before the refactor: any change to what happens in these two seconds,
-        // however small, changes it
-        private const string RecordedDigest = "225D8636D8AA1247179DA3D77385E19175E2D53BA9077017961FD0F8A36A21F3";
+        // Recorded from the game as it was before the refactor, and again once the B slot started empty: any change
+        // to what happens in these two seconds, however small, changes it
+        private const string RecordedDigest = "E640E930CBA01BFEC76781EF13DAB3BEE7E4580C08ED2DE49C055F3C937E9B3E";
 
         [Fact]
         public void TheSameSeedPlaysTheSameGameFrameByFrame()
@@ -46,7 +46,7 @@ namespace Tests.Specs.Smoke
             Assert.NotEqual(usual, other);
         }
 
-        // Each snapshot shows the B slot, which the NES item rules will start empty
+        // Each snapshot shows the B slot, which starts empty, as in the NES
         [Fact]
         [Trait("WillChange", "NesItemRules")]
         public void TwoSecondsWithTheStalfosAreExactlyAsRecorded()
@@ -66,14 +66,14 @@ namespace Tests.Specs.Smoke
             Assert.All(kinds, kind => Assert.True(Labels.Knows(kind), kind.FullName));
         }
 
-        // As in the NES, Link will start with nothing in his B slot
+        // As in the NES, Link starts with nothing in his B slot
         [Fact]
         [Trait("WillChange", "NesItemRules")]
-        public void LinkStartsWithBombsInHisBSlot()
+        public void LinkStartsWithNothingInHisBSlot()
         {
             using TestGame game = TestGame.Start();
 
-            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+            Assert.Null(game.Link.EquippedItem);
         }
 
         // Room 3's five Stalfos wander at random once they have appeared

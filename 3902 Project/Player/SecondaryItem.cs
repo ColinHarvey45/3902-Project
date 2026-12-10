@@ -1,6 +1,6 @@
 namespace Player
 {
-    // Items Link can use besides his sword (number keys for now; 'x' and 'm' in a later sprint)
+    // Items Link can use besides his sword, once he has found them: the 1, 2 and 3 keys, or X and B for his B slot
     internal enum SecondaryItem
     {
         Arrow,

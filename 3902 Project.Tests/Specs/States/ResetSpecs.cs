@@ -121,14 +121,15 @@ namespace Tests.Specs.States
 
         [Fact]
         [Trait("WillChange", "NesItemRules")]
-        public void TheBSlotGoesBackToBombs()
+        public void TheBSlotIsEmptyAgainAndTheItemsFoundAreLost()
         {
             using TestGame game = TestGame.Start();
-            game.Equip(SecondaryItem.Arrow);
+            game.GiveBow();
 
             game.Press(Keys.R);
 
-            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+            Assert.Null(game.Link.EquippedItem);
+            Assert.False(game.Link.Inventory.HasFound(SecondaryItem.Arrow));
         }
     }
 }

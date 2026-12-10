@@ -6,8 +6,8 @@ using Xunit;
 
 namespace Tests.Specs.Projectiles
 {
-    // Firing arrows: the keys that do it, the sound, and only one every half second. Link fires them before he has
-    // found the bow, and without paying a rupee, which will change
+    // Firing arrows: the keys that do it, the sound, and only one every half second. Link has found the bow in each,
+    // with rupees to pay for the arrows (see ItemRulesSpecs for what happens without them)
     [Trait("WillChange", "NesItemRules")]
     public sealed class ArrowFiringSpecs
     {
@@ -37,7 +37,7 @@ namespace Tests.Specs.Projectiles
         [MemberData(nameof(FiringKeys))]
         public void EachArrowKeyFiresOneArrowWithTheArrowSound(Keys key, bool fromTheBSlot)
         {
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBow();
             game.PutLinkAt(Column, Row).Face(Direction.Up);
             if (fromTheBSlot)
                 game.Equip(SecondaryItem.Arrow);
@@ -52,7 +52,7 @@ namespace Tests.Specs.Projectiles
         [MemberData(nameof(SecondPress))]
         public void AnotherArrowCanOnlyBeFiredHalfASecondAfterTheLast(int framesLater, int arrowsFired)
         {
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBow();
             game.PutLinkAt(Column, Row).Face(Direction.Left);
 
             // Pressed on the first frame, then again framesLater frames on (a press takes two frames)
@@ -64,7 +64,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void LinkCantFireAnArrowWhileHeSwingsHisSword()
         {
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBow();
             game.PutLinkAt(Column, Row).Face(Direction.Right);
 
             game.Press(Keys.Z).Press(Keys.D1);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Player
 {
@@ -25,6 +26,22 @@ namespace Player
         // Picking up the dungeon's piece of the triforce wins the game
         public bool HasTriforce { get; private set; }
 
+        // The item in his B slot, or null while it is empty, which it is until he finds something to use
+        public SecondaryItem? EquippedItem { get; set; }
+
+        // The items he can use that he has found, as in the NES: he can't use one, or choose it on the inventory
+        // screen, until then
+        private readonly HashSet<SecondaryItem> found = [];
+
+        public bool HasFound(SecondaryItem item) => found.Contains(item);
+
+        // As in the NES, the first item he finds goes straight into his empty B slot
+        public void Find(SecondaryItem item)
+        {
+            found.Add(item);
+            EquippedItem ??= item;
+        }
+
         public void AddRupees(int amount)
         {
             Rupees = Math.Min(MaxCount, Rupees + amount);
@@ -35,8 +52,10 @@ namespace Player
             Keys = Math.Min(MaxCount, Keys + amount);
         }
 
+        // Having bombs is finding them
         public void AddBombs(int amount)
         {
+            Find(SecondaryItem.Bomb);
             Bombs = Math.Min(MaxCount, Bombs + amount);
         }
 
@@ -52,6 +71,7 @@ namespace Player
 
         public void CollectMagicBoomerang()
         {
+            Find(SecondaryItem.Boomerang);
             HasMagicBoomerang = true;
         }
 
@@ -67,6 +87,16 @@ namespace Player
                 return false;
 
             Keys--;
+            return true;
+        }
+
+        // Spends rupees if he has enough (each arrow costs one); false, spending none, if he hasn't
+        public bool TrySpendRupees(int amount)
+        {
+            if (Rupees < amount)
+                return false;
+
+            Rupees -= amount;
             return true;
         }
 

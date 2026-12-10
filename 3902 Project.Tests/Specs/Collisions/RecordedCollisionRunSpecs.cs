@@ -14,8 +14,8 @@ namespace Tests.Specs.Collisions
         private const int TwoSeconds = 120; // frames
 
         // Link fires an arrow, throws the boomerang and drops a bomb among two Goriyas and a Stalfos, walks off, swings
-        // and spins his sword, then walks about among them
-        private const string FightDigest = "8CA5E1CD4DE7B7A39B317FFCFCB18BADC8B194ECBC68A4BC5648F1B79265F673";
+        // and spins his sword, then walks about among them. Re-recorded once he had to find the bow and the boomerang
+        private const string FightDigest = "4691FDBF213A53995679C72C886D80B40C2231375B64248A1589A7B98C9D02AD";
 
         // Link bombs a cracked wall, walks off into a block and pushes it along, pushes it again (it stays), and walks
         // out through the shutter it opened
@@ -40,7 +40,7 @@ namespace Tests.Specs.Collisions
         {
             using TestGame game = TestGame.InRoom(Fight);
             RunLog log = new(game);
-            game.GiveBombs(2).PutLinkAt(5.5f, 3).Face(Direction.Up);
+            game.GiveBombs(2).GiveBow().GiveBoomerang().PutLinkAt(5.5f, 3).Face(Direction.Up);
 
             game.Press(Keys.D1).Face(Direction.Left).Press(Keys.D2).Face(Direction.Down).Press(Keys.D3);
             game.Hold(Keys.Right).Step(TwoSeconds).Release(Keys.Right).Press(Keys.Z).SpinAttack();

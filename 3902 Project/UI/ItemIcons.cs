@@ -1,4 +1,6 @@
 using Interfaces;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Player;
 using Sprites;
 using System;
@@ -22,6 +24,13 @@ namespace UI
         public ISprite For(SecondaryItem item, PlayerInventory inventory)
         {
             return item == SecondaryItem.Boomerang && inventory.HasMagicBoomerang ? magicBoomerang : icons[item];
+        }
+
+        // Draws the item in a slot, at on screen; an empty slot (null) stays empty
+        public void Draw(SpriteBatch spriteBatch, SecondaryItem? item, PlayerInventory inventory, Vector2 at)
+        {
+            if (item is SecondaryItem shown)
+                For(shown, inventory).Draw(spriteBatch, at);
         }
     }
 }

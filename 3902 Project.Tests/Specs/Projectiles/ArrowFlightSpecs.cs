@@ -8,7 +8,7 @@ using Xunit;
 namespace Tests.Specs.Projectiles
 {
     // An arrow leaves Link's middle and flies the way he faces at 200 pixels a second, until it reaches a wall or,
-    // through an open door, the edge of the room. Link fires them before he has found the bow, which will change
+    // through an open door, the edge of the room. Link has found the bow in each, with rupees to pay for the arrows
     [Trait("WillChange", "NesItemRules")]
     public sealed class ArrowFlightSpecs
     {
@@ -44,7 +44,7 @@ namespace Tests.Specs.Projectiles
         public void AnArrowFliesTheWayLinkFacesAtTwoHundredPixelsASecond(string way)
         {
             Direction direction = Enum.Parse<Direction>(way);
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBow();
             game.PutLinkAt(MiddleColumn, MiddleRow).Face(direction).Press(Keys.D1);
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow");
 
@@ -60,7 +60,7 @@ namespace Tests.Specs.Projectiles
         public void AnArrowLeavesFromLinksMiddleLyingTheWayItFlies(string way)
         {
             Direction direction = Enum.Parse<Direction>(way);
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBow();
             game.PutLinkAt(MiddleColumn, MiddleRow).Face(direction).Hold(Keys.D1).Step();
 
             // It has already flown one frame's worth
@@ -77,7 +77,7 @@ namespace Tests.Specs.Projectiles
         public void AnArrowStopsAtTheWallItReaches(string way, float column, float row)
         {
             Direction direction = Enum.Parse<Direction>(way);
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBow();
             game.PutLinkAt(column, row).Face(direction).Press(Keys.D1);
 
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow").FollowUntilGone(MostFramesToHitAWall);
@@ -91,7 +91,7 @@ namespace Tests.Specs.Projectiles
         public void AnArrowFiredThroughAnOpenDoorStopsAtTheEdgeOfTheRoom(string way)
         {
             Direction direction = Enum.Parse<Direction>(way);
-            using TestGame game = TestGame.InRoom(CollisionsRooms.OpenDoors);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.OpenDoors).GiveBow();
             game.PutLinkAt(MiddleColumn, MiddleRow).Face(direction).Press(Keys.D1);
 
             CollisionsFlight arrow = CollisionsFlight.Newest(game, "Arrow").FollowUntilGone(MostFramesToHitAWall);

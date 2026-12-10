@@ -10,8 +10,7 @@ using Xunit;
 namespace Tests.Specs.Projectiles
 {
     // Link's boomerang flies out the way he faces at 250 pixels a second for a second and a half (or until it hits
-    // a wall), then comes back to his middle, where he catches it; only one is out at a time. He throws it before he
-    // has found it, which will change
+    // a wall), then comes back to his middle, where he catches it; only one is out at a time. He has found it in each
     [Trait("WillChange", "NesItemRules")]
     public sealed class BoomerangFlightSpecs
     {
@@ -37,7 +36,7 @@ namespace Tests.Specs.Projectiles
         public void ItFliesOutASecondAndAHalfThenComesBackToLink(string way, float column, float row)
         {
             Direction direction = Enum.Parse<Direction>(way);
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBoomerang();
             Point middle = game.PutLinkAt(column, row).Face(direction).LinkHitbox().Center;
             game.Press(Keys.D2);
 
@@ -54,7 +53,7 @@ namespace Tests.Specs.Projectiles
         public void ItFliesAtTwoHundredAndFiftyPixelsASecond()
         {
             const int Frames = 60;
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBoomerang();
             game.PutLinkAt(0, 1).Face(Direction.Right).Press(Keys.D2);
             CollisionsFlight boomerang = CollisionsFlight.Newest(game, "Boomerang");
 
@@ -67,7 +66,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void ItTurnsBackAtAWallItReachesFirst()
         {
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBoomerang();
             game.PutLinkAt(2, 1).Face(Direction.Up).Press(Keys.D2);
 
             CollisionsFlight boomerang = CollisionsFlight.Newest(game, "Boomerang").FollowUntilGone(MostFrames);
@@ -83,7 +82,7 @@ namespace Tests.Specs.Projectiles
         public void ItComesBackToWhereLinkHasGone()
         {
             const int WalkFrames = 30;
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBoomerang();
             game.PutLinkAt(0, 1).Face(Direction.Right).Press(Keys.D2);
             CollisionsFlight boomerang = CollisionsFlight.Newest(game, "Boomerang");
 
@@ -97,7 +96,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void OnlyOneCanBeOutAtATime()
         {
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBoomerang();
             game.PutLinkAt(0, 1).Face(Direction.Right);
 
             game.Press(Keys.D2).Press(Keys.D2);
@@ -114,7 +113,7 @@ namespace Tests.Specs.Projectiles
         [Fact]
         public void LeavingTheRoomClearsItAway()
         {
-            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn);
+            using TestGame game = TestGame.InRoom(CollisionsRooms.WalledIn).GiveBoomerang();
             game.PutLinkAt(0, 1).Face(Direction.Right).Press(Keys.D2);
 
             game.JumpTo("Room01_Entrance");

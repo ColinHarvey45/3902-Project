@@ -44,8 +44,8 @@ namespace Player
 
         public PlayerInventory Inventory { get; } = new();
 
-        // He starts with bombs in his B slot
-        public SecondaryItem EquippedItem { get; set; } = SecondaryItem.Bomb;
+        // His B slot starts empty and takes the first item he finds (see PlayerInventory)
+        public SecondaryItem? EquippedItem { get => Inventory.EquippedItem; set => Inventory.EquippedItem = value; }
 
         private const int ColliderWidth = (int)(12 * Sprite.Scale);
         private const int ColliderHeight = (int)(12 * Sprite.Scale);

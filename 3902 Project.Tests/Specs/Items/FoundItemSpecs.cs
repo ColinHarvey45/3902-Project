@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Audio;
 using Microsoft.Xna.Framework.Input;
@@ -8,7 +9,7 @@ using Xunit;
 namespace Tests.Specs.Items
 {
     // The dungeon's one-off items: the map, the compass and the magic boomerang are kept, and the triforce wins the
-    // game. The bow, the boomerang, the clock and the fairy do nothing yet
+    // game. The bow and the boomerang let Link use them; the clock and the fairy do nothing yet
     public sealed class FoundItemSpecs
     {
         // Where Link starts in a spec room: an item put there is picked up in the first frame
@@ -24,7 +25,11 @@ namespace Tests.Specs.Items
         };
 
         public static TheoryData<string> ItemsThatDoNothing { get; } = new() { "Clock", "Fairy" };
-        public static TheoryData<string> WeaponsThatDoNothingYet { get; } = new() { "Bow", "BoomerangItem" };
+        // The bow and the boomerang, and the item each lets Link use
+        public static TheoryData<string, string> Weapons { get; } = new()
+        {
+            { "Bow", "Arrow" }, { "BoomerangItem", "Boomerang" }
+        };
 
         [Theory]
         [MemberData(nameof(KeptItems))]
@@ -77,18 +82,21 @@ namespace Tests.Specs.Items
             Assert.Equal(StartingHearts, game.Link.Health);
         }
 
-        // Later Link will need them to fire arrows and throw the boomerang, and the first he finds goes in his B slot
+        // Link needs them to fire arrows and throw the boomerang, and the first he finds goes in his empty B slot
         [Theory]
-        [MemberData(nameof(WeaponsThatDoNothingYet))]
+        [MemberData(nameof(Weapons))]
         [Trait("WillChange", "NesItemRules")]
-        public void TheBowAndTheBoomerangDoNothingYet(string kind)
+        public void TheBowOrTheBoomerangIsFoundAndGoesInTheEmptyBSlot(string kind, string found)
         {
+            SecondaryItem item = Enum.Parse<SecondaryItem>(found);
             using TestGame game = TestGame.InRoom(RoomBuilder.Line("Item", kind, StartColumn, StartRow));
+            Assert.False(game.Link.Inventory.HasFound(item));
 
             game.Step();
 
             Assert.Empty(WhatLinkHas(game));
-            Assert.Equal(SecondaryItem.Bomb, game.Link.EquippedItem);
+            Assert.True(game.Link.Inventory.HasFound(item));
+            Assert.Equal(item, game.Link.EquippedItem);
         }
 
         // Everything Link carries, by name: any rupees, keys or bombs, and each one-off item he has

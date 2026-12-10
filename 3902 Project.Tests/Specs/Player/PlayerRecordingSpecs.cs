@@ -23,13 +23,14 @@ namespace Tests.Specs.Player
         private const int SpinAndStandFrames = 25;
         private const int FourSeconds = 240; // frames, enough for the boomerang to come back and the bomb to go off
 
-        // Recorded from the game as it was before the refactor, for each way Link starts facing
+        // Recorded from the game as it was before the refactor, for each way Link starts facing, and again once arrows
+        // cost a rupee and the B slot took the first item he found
         public static TheoryData<string, string> Recorded { get; } = new()
         {
-            { "Up", "87A101497F01D204D7E074F50A5DEDEE4D7C8DF5323ABA8C771CACB13CA91CB4" },
-            { "Down", "55A41C29B8B0662FCF09FDDE9198617E0F2B3E50F0C7BDF37724A2FF0A9A3025" },
-            { "Left", "39ABF6B8B5D77D6A5EB6DC886B9D65E57B51F1743EA402B486B68FA6428BB62C" },
-            { "Right", "21A9925ACF9BBA49D9B00C11436EF93EB8DB40C3979A399367D0255F0DA9D665" }
+            { "Up", "D5EFC7917BB9843C7AE0A8B5FB2EE1B495CC337E4D9D64B923D678056BDEF749" },
+            { "Down", "A32E126A3262535BE6A8C0818F908CDE91DE2F81B5FE484BE7C56B2B9456A576" },
+            { "Left", "6E2AB53DBBACC4A50FB249368A1A1D246E1D26E83AD34C8B2C922AA31550069A" },
+            { "Right", "3E6D4C83F098FC0824D4AE94C919602F3AEE0C427580674DB0C74DA6FA1E3F4C" }
         };
 
         [Theory]

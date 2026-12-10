@@ -45,7 +45,7 @@ namespace Tests.Specs.Projectiles
         {
             using TestGame game = TestGame.InRoom([.. Corridor, "Enemy,Stalfos,4,3"]);
             CollisionsEnemy stalfos = CollisionsEnemy.At(game, 0);
-            game.PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D2);
+            game.GiveBoomerang().PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D2);
             CollisionsFlight boomerang = CollisionsFlight.Newest(game, "Boomerang");
 
             game.StepUntil(() => boomerang.LastBox.Intersects(stalfos.Box), MostFrames);
@@ -66,7 +66,7 @@ namespace Tests.Specs.Projectiles
         public void ItKillsGelsAndKeese(string kind)
         {
             using TestGame game = TestGame.InRoom([.. Corridor, RoomBuilder.Line("Enemy", kind, 3, Row)]);
-            game.PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D2);
+            game.GiveBoomerang().PutLinkAt(0, Row).Face(Direction.Right).Press(Keys.D2);
 
             game.StepUntil(() => game.Room.IsCleared, MostFrames);
 
@@ -120,6 +120,8 @@ namespace Tests.Specs.Projectiles
             CollisionsEnemy aquamentus = CollisionsEnemy.At(game, 0);
             if (magic)
                 game.GiveMagicBoomerang();
+            else
+                game.GiveBoomerang();
             Point middle = game.PutLinkAt(0, Row).Face(Direction.Right).LinkHitbox().Center;
             game.Press(Keys.D2);
 

@@ -7,6 +7,9 @@ namespace Tests.Support
     // public methods (none of them runs a frame)
     internal static class LinkSetup
     {
+        // More than any spec fires arrows, a rupee each
+        private const int ArrowMoney = 20;
+
         // His top-left corner on the top-left corner of that floor tile: columns 0-11 from the left, rows 0-6 from the
         // top, halves allowed, as in the room files
         public static TestGame PutLinkAt(this TestGame game, float column, float row)
@@ -55,6 +58,21 @@ namespace Tests.Support
         public static TestGame GiveMagicBoomerang(this TestGame game)
         {
             game.Link.CollectMagicBoomerang();
+            return game;
+        }
+
+        // As though he had picked up the bow (which goes into his B slot if it is empty), with rupees to pay for the
+        // arrows a spec fires
+        public static TestGame GiveBow(this TestGame game)
+        {
+            game.Link.Inventory.Find(SecondaryItem.Arrow);
+            return game.GiveRupees(ArrowMoney);
+        }
+
+        // As though he had picked up the boomerang (which goes into his B slot if it is empty)
+        public static TestGame GiveBoomerang(this TestGame game)
+        {
+            game.Link.Inventory.Find(SecondaryItem.Boomerang);
             return game;
         }
 

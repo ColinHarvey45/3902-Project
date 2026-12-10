@@ -8,7 +8,7 @@ using Sprites;
 
 namespace UI
 {
-    // The inventory screen, laid out like the NES's pause screen: the items Link can use on top, the dungeon map
+    // The inventory screen, laid out like the NES's pause screen: the items Link has found on top, the dungeon map
     // as far as he has explored it under that, and the HUD at the bottom. The highlight (four blue corners round
     // an item) shows which item the selection is on.
     // Everything is laid out in sheet pixels, like the pictures it is drawn on, and scaled up when drawn
@@ -87,15 +87,18 @@ namespace UI
             hud.Draw(spriteBatch, HudAt);
         }
 
-        // The equipped item in its own box, then every item Link can choose, with the highlight on one of them
+        // The equipped item in its own box, then every item Link has found, each in its own place, with the
+        // highlight on one of them. With none found the boxes are empty and there is no highlight
         private void DrawItems(SpriteBatch spriteBatch)
         {
-            itemIcons.For(link.EquippedItem, link.Inventory).Draw(spriteBatch, SheetPixels.ToScreen(InventoryPanelAt, EquippedItemAt));
+            itemIcons.Draw(spriteBatch, link.EquippedItem, link.Inventory, SheetPixels.ToScreen(InventoryPanelAt, EquippedItemAt));
 
-            foreach (SecondaryItem item in InventorySelection.Choices)
+            foreach (SecondaryItem item in selection.Choices)
                 itemIcons.For(item, link.Inventory).Draw(spriteBatch, SheetPixels.ToScreen(InventoryPanelAt, ChoiceAt[item]));
 
-            Point itemAt = ChoiceAt[selection.Highlighted];
+            if (selection.Highlighted is not SecondaryItem highlighted) return;
+
+            Point itemAt = ChoiceAt[highlighted];
             Point cursorAt = new(itemAt.X - CursorInset, itemAt.Y);
             foreach ((ISprite sprite, Point offset) in cursorCorners)
                 sprite.Draw(spriteBatch, SheetPixels.ToScreen(InventoryPanelAt, cursorAt + offset));

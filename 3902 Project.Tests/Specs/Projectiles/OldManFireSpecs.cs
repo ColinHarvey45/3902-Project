@@ -60,7 +60,7 @@ namespace Tests.Specs.Projectiles
         public void AnArrowOrTheBoomerangSetsTheFiresOffToo(Keys weapon, string label)
         {
             using TestGame game = TestGame.InRoom(OneFire);
-            game.Face(Direction.Up).Press(weapon);
+            game.GiveBow().GiveBoomerang().Face(Direction.Up).Press(weapon);
 
             game.StepUntil(() => game.CountFlying("Fireball") > 0, MostFrames);
 

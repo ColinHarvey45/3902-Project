@@ -7,14 +7,14 @@ namespace Tests.Specs.Replays
 {
     // Ten seconds in every room of Link using everything he has: arrows, the boomerang and bombs from their own keys
     // and from his B slot, the inventory screen to choose it, and a spin attack. Each digest was recorded from the
-    // game before the refactor. The item rules (see the WillChange trait) and the spin are both to change, and either
-    // change will change these
+    // game before the refactor, then again once Link's items followed the NES's rules: he has found the bow (with
+    // rupees for the arrows), the boomerang and bombs, and bombs, found first, are in his B slot
     public sealed class ItemReplaySpecs
     {
         // A different run of random choices from the walk-and-sword replays'
         private const int Seed = 3;
 
-        // Bombs for the bomb key and the B slot, which starts with bombs in it
+        // Bombs for the bomb key and the B slot, which they go into as the first item he finds
         private const int Bombs = 4;
 
         // Each move: the keys held down, and for how many frames; ten seconds in all. The sword is held long enough
@@ -30,26 +30,26 @@ namespace Tests.Specs.Replays
         // The room and the digest of its replay
         public static TheoryData<string, string> Replays { get; } = new()
         {
-            { "Room00_Test", "886868B8408016516F3EE55322E856E96AC5A409116565FE0C2FB613B9FFB656" },
-            { "Room01_Entrance", "1C2706F352AE4F6444F84459B8DB9CAA02BDD45CC73D1B94059F2CF372D5ED36" },
-            { "Room02_KeeseWest", "A8ED770A59575EDBC6870173D66659ADE12F4042350D4F64D6E02CFAAFEDC712" },
-            { "Room03_StalfosEast", "7A2E3E02B3F5BBEFC09F9B340F5BDC156A082DC90D9DD06AB705E5F070C62964" },
-            { "Room04_StalfosNorth", "EB73E31711EFECBC972501B3C3253D280F8E37CA4D6B8172E3400E5C1C2FB02B" },
-            { "Room05_StalfosKey", "B1BFC5A60DA3DB9279AA68160FDA1E082F5192CAB88AA00AED31C9E043A25598" },
-            { "Room06_KeeseNorthWest", "29B35B01A59FD3C26C19E8FA9A7F42296DC722B7E846155E65E8AF3CC9998932" },
-            { "Room07_Compass", "4389F76915BA2178A33A60A90CC7CA337F52A42DEF3DBC7BE0234D87DE70854E" },
-            { "Room08_MovableBlock", "0D557C35430520816BB0DDCC8134E6BE3A54E35C3638B5F829BB035900FCB387" },
-            { "Room09_OldMan", "7DF6CF7B2730026ADBA9ED2C9E84A38C34DF57BB34EFC767C797B75EA10579C6" },
-            { "Room10_Map", "F0EFC3A3E07F3AE64C53657350CE39F20731E592DE4BDA0F35175980C8B35417" },
-            { "Room11_Boomerang", "584E5F8471D63BC076791D59DBAE339C6DDDF5AE92A3BC7C21B796059F7B441C" },
-            { "Room12_Wallmasters", "EDEF67234E33098D544E442F60797A0118F9B1D2AC3E7065E761684D3C34F091" },
-            { "Room13_WaterMaze", "27E3A834162853682D86B3F3CACBBDBB0DBCFCAAE68F736C2A92E58B9414D735" },
-            { "Room14_GoriyaKey", "D430485C6A8F7C584BD911429480CBBC9A8B7CC2E931D91CA7F38175B28CB170" },
-            { "Room15_BladeTraps", "BF032E30AA7C7682C6A545A9DB0431B2A39319FDE62EAD042F8E3D6339A2FD22" },
-            { "Room16_BowPassage", "0C2B0C9CA72C8E262D2994D72620B1D6C71445534520150433F76CF3935BD3BD" },
-            { "Room17_Aquamentus", "37C31C47FD5D1C26FA6F43E78F4897B84B7F30C5EC8C611F9F71019CDE1CD6C5" },
-            { "Room18_Triforce", "B7438E8B3BDBB87FF415549242686B5E03609626E0AFCED6B6985830F591F9B7" },
-            { "Room19_BlueGoriyas", "BD3C7DE2B0FBFF30C614CA6EFA866BB6B84AFCED6BDD0CAC2751B680A6925FAA" }
+            { "Room00_Test", "574919DE2B876578055AE8E4696FA306199770052F395E1342DF125D8FDD1041" },
+            { "Room01_Entrance", "33EF9C578433394E84A5C35CFA314883757B94F033F739B2608187839DBD62B3" },
+            { "Room02_KeeseWest", "6C52D8DF792B278D961339A7B0B432593BD1C205456D854D44E344B5A6D01552" },
+            { "Room03_StalfosEast", "53F675041CF262ADAA8F4DDA4A3EC406F785A4E5B4A9AAAEEDE0E0E3EE17C865" },
+            { "Room04_StalfosNorth", "F516D18A75B79A3DA0FD5A065DE6DFCD2F4AF3B93169DB8CF993CF9FEDA8CCBB" },
+            { "Room05_StalfosKey", "8903832E72B7FEBBB08C8EC661791653D041A9F77418F9FA0AC03EA281127014" },
+            { "Room06_KeeseNorthWest", "4D3C65D83120178FF07B305A5847A68F0249473206F592CF96771F5B37C59C68" },
+            { "Room07_Compass", "610AE4E356CB923C9C72A50E308B22ED65105FE3C9A91723ADDE51ED506B7E21" },
+            { "Room08_MovableBlock", "13109A9C9597D3F1F1C24869A52CCF7C9F09BB7F875749A2DB3E469CDAE6EE32" },
+            { "Room09_OldMan", "22948CF98842B2939ABE75A9F252FCC0CF7914A1C26CE92CBA69129C1B8B83C0" },
+            { "Room10_Map", "3C653DD82879119B93F0CC0CB4755D22EE979E48633356288EF2B0CFA4097924" },
+            { "Room11_Boomerang", "8A1B6FEEB2934781090BA0655467B235876DC246AA16599619BC1F3CCDF6CFAC" },
+            { "Room12_Wallmasters", "ACECECB7349A71D64622DF6D1F7EB1DC30F8C413D4E38D077580B8510E077188" },
+            { "Room13_WaterMaze", "35AC192BF876F0FC7AC1004F9E05308992B781703E2C9F91EE6DCD7D7B58A499" },
+            { "Room14_GoriyaKey", "1371D35680DD7BAA90AAFDE28B328F9767A75CC41FCBFF7AA06EBF4799A8FF7D" },
+            { "Room15_BladeTraps", "074C460E12C694568460BCF7F0FF984A0CA34B9FAE0DD0AB4BEC1C7491F920FD" },
+            { "Room16_BowPassage", "878A41C8B145FC8D6D84ACF2A23DF85869175E3DA7146189FFA5F48AA2012F3A" },
+            { "Room17_Aquamentus", "5158BB24299C0589F9AAC899B151035B2AB7ADA0E75E8AF9519E57E92740282B" },
+            { "Room18_Triforce", "2B7175483C4A65A576A94F9636136AA92E56198545D0DBB22CCDF2EC209231B1" },
+            { "Room19_BlueGoriyas", "E46363B16B1BF009D13E1BDE9F944B1BACA178AEDFE7066248AA19B567A7BFD5" }
         };
 
         [Theory]
@@ -65,7 +65,7 @@ namespace Tests.Specs.Replays
         private static string DigestOf(string room)
         {
             return StatesReplay.DigestOf(Seed, room, Script,
-                game => game.SetHearts(GameSettings.MostHearts).GiveBombs(Bombs));
+                game => game.SetHearts(GameSettings.MostHearts).GiveBombs(Bombs).GiveBow().GiveBoomerang());
         }
     }
 }

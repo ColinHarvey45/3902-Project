@@ -127,7 +127,7 @@ namespace UI
             DrawCount(spriteBatch, SheetPixels.ToScreen(origin, KeyCounterAt), link.Inventory.Keys);
             DrawCount(spriteBatch, SheetPixels.ToScreen(origin, BombCounterAt), link.Inventory.Bombs);
 
-            itemIcons.For(link.EquippedItem, link.Inventory).Draw(spriteBatch, SheetPixels.ToScreen(origin, BItemAt));
+            itemIcons.Draw(spriteBatch, link.EquippedItem, link.Inventory, SheetPixels.ToScreen(origin, BItemAt));
             // The sword is 7 pixels wide in a slot 8 wide, so it is shifted half a pixel to sit in the middle
             aItem.Draw(spriteBatch, SheetPixels.ToScreen(origin, AItemAt) + new Vector2(Scale / 2f, 0));
 
