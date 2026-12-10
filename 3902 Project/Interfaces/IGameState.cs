@@ -16,5 +16,9 @@ namespace Interfaces
         // Into a batch that has already been begun
         public void Draw(SpriteBatch spriteBatch);
 
+        // Whether the warning beep for Link's last heart can sound while the game is in this state; most
+        // screens stand still and silence it
+        public bool SoundsLowHealthAlarm => false;
+
     }
 }

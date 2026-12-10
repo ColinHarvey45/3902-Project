@@ -16,9 +16,6 @@ namespace GameStates
     {
         private const float ScrollSeconds = 1f;
 
-        // The rooms are cut off at the edges of the room's area, so they slide under the HUD rather than over it
-        private static readonly RasterizerState ClipToRoom = new() { ScissorTestEnable = true };
-
         private readonly GameStateMachine game;
         private readonly Room from;
         private readonly Room to;
@@ -51,6 +48,9 @@ namespace GameStates
         // How far through the scroll it is, from 0 to 1
         private float Progress => Math.Min(1f, elapsed / ScrollSeconds);
 
+        // As in the NES, the low-hearts warning beep carries on while the screen scrolls
+        public bool SoundsLowHealthAlarm => true;
+
         public void Enter()
         {
             shutterOpenedForLink = to.OpenShutterFor(entrySide);
@@ -71,33 +71,24 @@ namespace GameStates
         }
 
         // The old room moves off the screen the opposite way to Link, and the new one follows it on. Link passes
-        // under the arches of both rooms' doorways, which meet where the rooms do
+        // under the arches of both rooms' doorways, which meet where the rooms do. The rooms are cut off at the
+        // edges of the room's area, so they slide under the HUD rather than over it
         public void Draw(SpriteBatch spriteBatch)
         {
             Vector2 scrolled = nextRoomOffset * Progress;
             Vector2 fromOffset = -scrolled;
             Vector2 toOffset = nextRoomOffset - scrolled;
 
-            // Moved, clipped drawing needs batches of its own, so the batch the states draw into is ended first
-            // and begun again after
-            spriteBatch.End();
-            spriteBatch.GraphicsDevice.ScissorRectangle = RoomLayout.Bounds;
-            DrawClipped(spriteBatch, fromOffset, from.DrawEmpty);
-            DrawClipped(spriteBatch, toOffset, to.DrawEmpty);
-            DrawClipped(spriteBatch, Vector2.Zero, game.Link.Draw);
-            DrawClipped(spriteBatch, fromOffset, from.DrawArches);
-            DrawClipped(spriteBatch, toOffset, to.DrawArches);
-            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            GameStateMachine.DrawClipped(spriteBatch, RoomLayout.Bounds,
+            [
+                (fromOffset, from.DrawEmpty),
+                (toOffset, to.DrawEmpty),
+                (Vector2.Zero, game.Link.Draw),
+                (fromOffset, from.DrawArches),
+                (toOffset, to.DrawArches)
+            ]);
 
             game.Hud.Draw(spriteBatch);
-        }
-
-        private static void DrawClipped(SpriteBatch spriteBatch, Vector2 offset, Action<SpriteBatch> draw)
-        {
-            spriteBatch.Begin(samplerState: SamplerState.PointClamp, rasterizerState: ClipToRoom,
-                transformMatrix: Matrix.CreateTranslation(offset.X, offset.Y, 0));
-            draw(spriteBatch);
-            spriteBatch.End();
         }
     }
 }

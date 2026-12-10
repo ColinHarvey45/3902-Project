@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Audio;
 using Interfaces;
@@ -24,6 +25,8 @@ namespace GameStates
 
         // The NES beeps a warning once Link is down to this many hearts
         private const int LowHealthHearts = 1;
+
+        private static readonly RasterizerState ClipToScissor = new() { ScissorTestEnable = true };
 
         // One CSV file per room, copied next to the game when it is built; see Rooms/RoomLoader.cs
         private static readonly string RoomFolder = Path.Combine(AppContext.BaseDirectory, "Levels", "Dungeon1");
@@ -79,14 +82,33 @@ namespace GameStates
 
             // As in the NES, a warning beep while Link is down to his last heart, but not on the other screens
             bool lowOnHearts = Link.Health is > 0 and <= LowHealthHearts;
-            AudioManager.Instance.SetLowHealthAlarm(lowOnHearts && (Current == playing || Current is RoomTransitionState), gameTime);
+            AudioManager.Instance.SetLowHealthAlarm(lowOnHearts && (Current == playing || Current.SoundsLowHealthAlarm), gameTime);
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            BeginStateBatch(spriteBatch);
             Current.Draw(spriteBatch);
             spriteBatch.End();
+        }
+
+        // For a state that draws things moved and cut off, like the rooms sliding by in a scroll: each layer is
+        // drawn moved by its offset and cut off outside clip, in a batch of its own. The batch the states draw
+        // into is ended first and begun again after, so the state can carry on drawing into it
+        public static void DrawClipped(SpriteBatch spriteBatch, Rectangle clip,
+            IEnumerable<(Vector2 Offset, Action<SpriteBatch> Draw)> layers)
+        {
+            spriteBatch.End();
+            spriteBatch.GraphicsDevice.ScissorRectangle = clip;
+            foreach ((Vector2 offset, Action<SpriteBatch> draw) in layers)
+            {
+                spriteBatch.Begin(samplerState: SamplerState.PointClamp, rasterizerState: ClipToScissor,
+                    transformMatrix: Matrix.CreateTranslation(offset.X, offset.Y, 0));
+                draw(spriteBatch);
+                spriteBatch.End();
+            }
+
+            BeginStateBatch(spriteBatch);
         }
 
         // The game as it stands: the room with everything in it, and the HUD above
@@ -94,6 +116,11 @@ namespace GameStates
         {
             Rooms.Draw(spriteBatch);
             Hud.Draw(spriteBatch);
+        }
+
+        private static void BeginStateBatch(SpriteBatch spriteBatch)
+        {
+            spriteBatch.Begin(samplerState: SamplerState.PointClamp);
         }
 
         private void ChangeTo(IGameState state)
