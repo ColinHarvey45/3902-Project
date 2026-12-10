@@ -11,7 +11,7 @@ namespace Enemies.States
 
         public void Update(GameTime gameTime)
         {
-            trap.Position += direction * ChargeSpeed;
+            trap.MoveTo(trap.Position + direction * ChargeSpeed);
 
             if (Vector2.Distance(trap.Position, trap.Home) >= distance)
                 trap.ChangeState(new BladeTrapReturningState(trap));

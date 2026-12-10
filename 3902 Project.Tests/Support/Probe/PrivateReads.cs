@@ -15,7 +15,7 @@ namespace Tests.Support.Probe
     //   1. RoomManager's ProjectileManager (a private field, found by its type): every projectile in the room. Link,
     //      the enemies and the fires all share it, and nothing hands it out
     //   2. Room.IsAppearing (a private property): true while the puffs of smoke play as Link comes into a room
-    //   3. The EnemyHealth each enemy keeps (found by its type: WanderingEnemy's protected Health property, and
+    //   3. The EnemyHealth each enemy keeps (found by its type: DamageableEnemy's protected Health property, and
     //      Aquamentus's private health field): its hit points
     //   4. QuitButton.Area (a private static field): where the QUIT button is, to click it
     // If the refactor makes any of these public, read it directly instead and take it off this list

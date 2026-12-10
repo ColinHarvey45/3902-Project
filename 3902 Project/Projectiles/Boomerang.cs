@@ -93,14 +93,17 @@ namespace Projectiles
             sprite.Draw(spriteBatch, position);
         }
 
-        // Link's boomerang doesn't hurt: it stuns (see IDamageable.Stun). The magic one also hurts the tougher
-        // enemies (see IDamageable.HitByMagicBoomerang)
+        // Link's boomerang doesn't hurt: it stuns (see IBoomerangTarget.Stun). The magic one also hurts the tougher
+        // enemies (see IBoomerangTarget.HitByMagicBoomerang). It just bounces off the boss
         public void HitEnemy(IDamageable enemy)
         {
+            if (enemy is not IBoomerangTarget target)
+                return;
+
             if (isMagic)
-                enemy.HitByMagicBoomerang(position);
+                target.HitByMagicBoomerang(position);
             else
-                enemy.Stun();
+                target.Stun();
         }
 
         // Turns back when it hits something

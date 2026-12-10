@@ -29,13 +29,14 @@ namespace Enemies.Hoppers
         private static readonly Vector2 BlobInMiddle = new(3 * Sprites.Sprite.Scale, 3 * Sprites.Sprite.Scale);
         private const int GelColliderWidth = (int)(9 * Sprites.Sprite.Scale);
         private const int GelColliderHeight = (int)(12 * Sprites.Sprite.Scale);
-        private static readonly Point GelColliderOffset =
-            new((RoomLayout.TileSize - GelColliderWidth) / 2, (RoomLayout.TileSize - GelColliderHeight) / 2);
+        private static readonly Rectangle GelHitbox = new((RoomLayout.TileSize - GelColliderWidth) / 2,
+            (RoomLayout.TileSize - GelColliderHeight) / 2, GelColliderWidth, GelColliderHeight);
+
+        private static readonly HopStyle GelHops = new(GelHopSpeed, GelHopTime, GelShortestRest, GelLongestRest);
 
         // fromSplit is true for the two Gels a Zol splits into, which can't be hurt for a moment (see Zol)
         public Gel(Vector2 startPosition, bool fromSplit = false)
-            : base(startPosition, GelHopSpeed, GelHopTime, GelShortestRest, GelLongestRest,
-                GelColliderWidth, GelColliderHeight, GelColliderOffset)
+            : base(startPosition, GelHops, GelHitbox)
         {
             Sprite = EnemySpriteFactory.Instance.CreateGelSprite();
 

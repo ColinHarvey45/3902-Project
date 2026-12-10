@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Enemies;
-using Enemies.Bosses;
-using Enemies.Traps;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Player;
@@ -47,14 +45,12 @@ namespace Tests.Support.Probe
             return flags;
         }
 
-        // Every enemy has a position, but each kind keeps its own; if the refactor gives IEnemy one, use that instead
+        // Every enemy keeps its position in the Enemy class they all come from
         private static Vector2 PositionOf(IEnemy enemy)
         {
             return enemy switch
             {
-                WanderingEnemy wanderer => wanderer.Position,
-                BladeTrap trap => trap.Position,
-                Aquamentus boss => boss.Position,
+                Enemy withPosition => withPosition.Position,
                 _ => throw new KeyNotFoundException(
                     $"The probe doesn't know where a {Labels.Of(enemy)} is: add it to RoomSnapshot.PositionOf")
             };

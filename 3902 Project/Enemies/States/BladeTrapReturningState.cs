@@ -15,13 +15,13 @@ namespace Enemies.States
 
             if (toHome.Length() <= ReturnSpeed)
             {
-                trap.Position = trap.Home;
+                trap.MoveTo(trap.Home);
                 trap.ChangeState(new BladeTrapWaitingState(trap));
                 return;
             }
 
             toHome.Normalize();
-            trap.Position += toHome * ReturnSpeed;
+            trap.MoveTo(trap.Position + toHome * ReturnSpeed);
         }
     }
 }

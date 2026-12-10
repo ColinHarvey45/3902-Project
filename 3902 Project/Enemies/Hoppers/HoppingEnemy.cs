@@ -2,7 +2,6 @@ using Enemies.States;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Movement;
-using Enemies;
 
 namespace Enemies.Hoppers
 {
@@ -12,32 +11,22 @@ namespace Enemies.Hoppers
     {
         private IEnemyState state;
 
-        // How long one hop lasts, in seconds
-        public float HopTime { get; }
-
-        // Each rest lasts a random time between these, in seconds
-        public float ShortestRest { get; }
-        public float LongestRest { get; }
+        public HopStyle Hops { get; }
 
         // How many frames it has been resting for; 0 while it hops
         protected int FramesRested { get; private set; }
 
-        // A tile big, with the usual hitbox in the middle of it (see WanderingEnemy), like the Zol
-        protected HoppingEnemy(Vector2 startPosition, float hopSpeed, float hopTime, float shortestRest, float longestRest)
-            : this(startPosition, hopSpeed, hopTime, shortestRest, longestRest,
-                DefaultColliderSize, DefaultColliderSize, DefaultColliderOffset)
+        // A tile big, with the usual hitbox in the middle of it, like the Zol
+        protected HoppingEnemy(Vector2 startPosition, HopStyle hops)
+            : this(startPosition, hops, DefaultHitbox)
         {
         }
 
-        protected HoppingEnemy(Vector2 startPosition, float hopSpeed, float hopTime, float shortestRest, float longestRest,
-            int colliderWidth, int colliderHeight, Point colliderOffset)
-            : base(startPosition, RandomMovement.FourDirections, DefaultDirectionChangeTime,
-                colliderWidth, colliderHeight, colliderOffset)
+        protected HoppingEnemy(Vector2 startPosition, HopStyle hops, Rectangle hitbox)
+            : base(startPosition, RandomMovement.FourDirections, DefaultDirectionChangeTime, hitbox)
         {
-            Movement.Speed = hopSpeed;
-            HopTime = hopTime;
-            ShortestRest = shortestRest;
-            LongestRest = longestRest;
+            Movement.Speed = hops.Speed;
+            Hops = hops;
             state = new HopperHoppingState(this);
         }
 
@@ -49,8 +38,6 @@ namespace Enemies.Hoppers
         protected override void UpdateBehavior(GameTime gameTime)
         {
             state.Update(gameTime);
-
-            // Hopper states change Position directly, so synchronize after the state update.
             UpdateCollider();
 
             // Gel and Zol keep wobbling even while they rest

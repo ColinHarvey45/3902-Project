@@ -5,15 +5,13 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Rooms;
 using Sprites;
-using Colliders;
-using Enemies;
 
 namespace Enemies.Traps
 {
     // Sits still until Link lines up with it across or down the room, then shoots out at him and slowly slides
     // back to where it started, as in the NES. What it is doing right now is decided by its state (waiting,
     // charging or returning)
-    internal sealed class BladeTrap : IEnemy, ILinkWatcher
+    internal sealed class BladeTrap : Enemy, ILinkWatcher
     {
         private readonly ISprite sprite = EnemySpriteFactory.Instance.CreateBladeTrapSprite();
         private IEnemyState state;
@@ -22,21 +20,23 @@ namespace Enemies.Traps
         private Rectangle? link;
 
         public Vector2 Home { get; }
-        public Vector2 Position { get; set; }
-        public ICollider Collider { get; set; }
 
+        // Its whole tile
         private const int ColliderWidth = (int)(16 * Sprites.Sprite.Scale);
         private const int ColliderHeight = (int)(16 * Sprites.Sprite.Scale);
-        private static readonly Point ColliderOffset = Point.Zero;
+        private static readonly Rectangle Hitbox = new(0, 0, ColliderWidth, ColliderHeight);
 
         public BladeTrap(Vector2 position)
+            : base(position, Hitbox)
         {
             Home = position;
-            Position = position;
             state = new BladeTrapWaitingState(this);
-            this.Collider = new BoxCollider(
-                new Rectangle((int)position.X, (int)position.Y, ColliderWidth, ColliderHeight),
-                ColliderOffset);
+        }
+
+        // Called by its states as it charges out and slides back
+        public void MoveTo(Vector2 position)
+        {
+            Position = position;
         }
 
         public void ChangeState(IEnemyState newState)
@@ -79,26 +79,20 @@ namespace Enemies.Traps
             return alongCharge > 0 ? alongCharge : RoomLayout.FloorBounds.Width;
         }
 
-        public void Update(GameTime gameTime)
+        public override void Update(GameTime gameTime)
         {
             state.Update(gameTime);
             UpdateCollider();
         }
 
-        public void UpdateCollider()
-        {
-            Collider.Update(Position);
-        }
-
         // Charged into a wall or a block: stop there and start sliding back home
-        public void OnBlocked(Vector2 push)
+        public override void OnBlocked(Vector2 push)
         {
-            Position += push;
-            UpdateCollider();
+            base.OnBlocked(push);
             ChangeState(new BladeTrapReturningState(this));
         }
 
-        public void Draw(SpriteBatch spriteBatch)
+        public override void Draw(SpriteBatch spriteBatch)
         {
             sprite.Draw(spriteBatch, Position);
         }

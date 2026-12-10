@@ -15,7 +15,8 @@ namespace Enemies.States
         public HopperRestingState(HoppingEnemy enemy)
         {
             this.enemy = enemy;
-            restTime = enemy.ShortestRest + (enemy.LongestRest - enemy.ShortestRest) * (float)GameRandom.NextDouble();
+            HopStyle hops = enemy.Hops;
+            restTime = hops.ShortestRest + (hops.LongestRest - hops.ShortestRest) * (float)GameRandom.NextDouble();
         }
 
         public void Update(GameTime gameTime)

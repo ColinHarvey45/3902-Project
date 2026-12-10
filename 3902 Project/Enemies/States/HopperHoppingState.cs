@@ -21,7 +21,7 @@ namespace Enemies.States
             enemy.HopForward();
             timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            if (timer >= enemy.HopTime)
+            if (timer >= enemy.Hops.HopTime)
                 enemy.ChangeState(new HopperRestingState(enemy));
         }
     }
