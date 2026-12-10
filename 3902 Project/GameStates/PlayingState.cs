@@ -75,45 +75,38 @@ namespace GameStates
         private void RegisterLinkCommands(IPlayer link)
         {
             // Registered in priority order: if several are held, the first one listed wins
-            RegisterMoveKeys(link, Keys.W, Keys.Up, Direction.Up);
-            RegisterMoveKeys(link, Keys.S, Keys.Down, Direction.Down);
-            RegisterMoveKeys(link, Keys.A, Keys.Left, Direction.Left);
-            RegisterMoveKeys(link, Keys.D, Keys.Right, Direction.Right);
+            RegisterHeld(new LinkMoveCommand(link, Direction.Up), Keys.W, Keys.Up);
+            RegisterHeld(new LinkMoveCommand(link, Direction.Down), Keys.S, Keys.Down);
+            RegisterHeld(new LinkMoveCommand(link, Direction.Left), Keys.A, Keys.Left);
+            RegisterHeld(new LinkMoveCommand(link, Direction.Right), Keys.D, Keys.Right);
 
-            ICommand swordAttack = new LinkSwordAttackCommand(link);
-            keyboard.RegisterCommand(Keys.Z, swordAttack);
-            keyboard.RegisterCommand(Keys.N, swordAttack);
+            RegisterPressed(new LinkSwordAttackCommand(link), Keys.Z, Keys.N);
 
             // Holding the sword key after the swing charges the sword, and letting go charged is a spin attack
-            ICommand holdSword = new LinkHoldSwordCommand(link);
-            keyboard.RegisterHeldCommand(Keys.Z, holdSword);
-            keyboard.RegisterHeldCommand(Keys.N, holdSword);
+            RegisterHeld(new LinkHoldSwordCommand(link), Keys.Z, Keys.N);
 
-            ICommand fireArrow = new LinkFireArrowCommand(link);
-            keyboard.RegisterCommand(Keys.D1, fireArrow);
-            keyboard.RegisterCommand(Keys.NumPad1, fireArrow);
-
-            ICommand throwBoomerang = new LinkThrowBoomerangCommand(link);
-            keyboard.RegisterCommand(Keys.D2, throwBoomerang);
-            keyboard.RegisterCommand(Keys.NumPad2, throwBoomerang);
-
-            ICommand placeBomb = new LinkPlaceBombCommand(link);
-            keyboard.RegisterCommand(Keys.D3, placeBomb);
-            keyboard.RegisterCommand(Keys.NumPad3, placeBomb);
+            RegisterPressed(new LinkUseItemCommand(link, SecondaryItem.Arrow), Keys.D1, Keys.NumPad1);
+            RegisterPressed(new LinkUseItemCommand(link, SecondaryItem.Boomerang), Keys.D2, Keys.NumPad2);
+            RegisterPressed(new LinkUseItemCommand(link, SecondaryItem.Bomb), Keys.D3, Keys.NumPad3);
 
             // Uses the item in the B slot, which is chosen on the inventory screen
-            ICommand useEquippedItem = new LinkUseEquippedItemCommand(link);
-            keyboard.RegisterCommand(Keys.X, useEquippedItem);
-            keyboard.RegisterCommand(Keys.B, useEquippedItem);
+            RegisterPressed(new LinkUseEquippedItemCommand(link), Keys.X, Keys.B);
 
-            keyboard.RegisterCommand(Keys.E, new LinkTakeDamageCommand(link));
+            RegisterPressed(new LinkTakeDamageCommand(link), Keys.E);
         }
 
-        private void RegisterMoveKeys(IPlayer link, Keys letterKey, Keys arrowKey, Direction direction)
+        // The same command on each of keys, run once per press
+        private void RegisterPressed(ICommand command, params Keys[] keys)
         {
-            ICommand move = new LinkMoveCommand(link, direction);
-            keyboard.RegisterHeldCommand(letterKey, move);
-            keyboard.RegisterHeldCommand(arrowKey, move);
+            foreach (Keys key in keys)
+                keyboard.RegisterCommand(key, command);
+        }
+
+        // The same command on each of keys, run every frame the key is held, in the order registered
+        private void RegisterHeld(ICommand command, params Keys[] keys)
+        {
+            foreach (Keys key in keys)
+                keyboard.RegisterHeldCommand(key, command);
         }
 
         // Jumps straight to another room, in file order: right click or P goes to the next room, left click or O
