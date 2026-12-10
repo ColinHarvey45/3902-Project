@@ -43,6 +43,12 @@ namespace Tests.Support
             return game.PutLinkHitboxAt(corner);
         }
 
+        // Link's hitbox against the side of the room's only pushable block, facing it, ready to push it that way
+        public static TestGame ReadyToPush(this TestGame game, Direction way)
+        {
+            return game.PutLinkNextTo(game.PushableBlockBox(), way.Opposite()).Face(way);
+        }
+
         // The arrow key that walks Link that way
         public static Keys KeyFor(Direction direction)
         {
