@@ -2,6 +2,7 @@ using Interfaces;
 using Microsoft.Xna.Framework;
 using Player;
 using Sprites;
+using System;
 
 namespace Projectiles
 {
@@ -60,8 +61,8 @@ namespace Projectiles
             return new SwordWave(middle, direction);
         }
 
-        // The spin attack: hits everything round Link, whose middle is linkMiddle
-        public static IProjectile CreateSpinSwing(Vector2 linkMiddle, float duration)
+        // The spin attack: hits everything round Link, following his middle as linkMiddle reads it
+        public static IProjectile CreateSpinSwing(Func<Vector2> linkMiddle, float duration)
         {
             return new SpinSwing(linkMiddle, duration);
         }

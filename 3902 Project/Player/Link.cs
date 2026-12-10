@@ -187,10 +187,10 @@ namespace Player
             projectiles.Add(ProjectileFactory.CreateSwordWave(Center + Facing.ToVector() * TileSize, Facing));
         }
 
-        // Called by the spinning state: the spin lasts duration seconds and hits everything round him
+        // Called by the spinning state: the spin lasts duration seconds and hits everything round him, wherever he is
         public void SpinSword(float duration)
         {
-            projectiles.Add(ProjectileFactory.CreateSpinSwing(Center, duration));
+            projectiles.Add(ProjectileFactory.CreateSpinSwing(() => Center, duration));
         }
 
         // Called by the states that let Link use an item right now

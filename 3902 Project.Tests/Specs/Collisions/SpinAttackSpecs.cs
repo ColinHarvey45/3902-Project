@@ -107,10 +107,10 @@ namespace Tests.Specs.Collisions
             Assert.Equal("Standing", game.LinkState);
         }
 
-        // Later the hitbox will follow Link if he is knocked back mid-spin; for now it stays where the spin started
+        // The hitbox follows Link if he is knocked back mid-spin
         [Fact]
         [Trait("WillChange", "SpinFollowsLink")]
-        public void TheSpinHitboxStaysWhereTheSpinStartedIfLinkIsKnockedBack()
+        public void TheSpinHitboxFollowsLinkIfHeIsKnockedBack()
         {
             using TestGame game = SpinAmong();
             game.LetGoOfSword();
@@ -119,8 +119,8 @@ namespace Tests.Specs.Collisions
             game.Press(Keys.E);
 
             Assert.True(spin.IsFlying);
-            Assert.Equal(spin.FirstBox, spin.LastBox);
-            Assert.NotEqual(spin.LastBox.Center, game.LinkHitbox().Center);
+            Assert.NotEqual(spin.FirstBox, spin.LastBox);
+            Assert.Equal(spin.LastBox.Center, game.LinkHitbox().Center);
         }
 
         private static string Goriya(int across, int down)

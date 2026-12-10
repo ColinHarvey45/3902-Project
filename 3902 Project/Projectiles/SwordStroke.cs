@@ -11,7 +11,6 @@ namespace Projectiles
     // sword
     internal abstract class SwordStroke : IProjectile
     {
-        private readonly Vector2 linkMiddle;
         private readonly float duration;
         private readonly int damage;
         private float timer;
@@ -20,7 +19,7 @@ namespace Projectiles
         protected SwordStroke(ICollider hitbox, Vector2 linkMiddle, float duration, int damage)
         {
             Collider = hitbox;
-            this.linkMiddle = linkMiddle;
+            LinkMiddle = linkMiddle;
             this.duration = duration;
             this.damage = damage;
         }
@@ -30,15 +29,18 @@ namespace Projectiles
         public ProjectileOwner Owner => ProjectileOwner.Link;
         public bool IsBlast => false;
 
+        // Where the enemies it hits are knocked back from
+        protected Vector2 LinkMiddle { get; set; }
+
         public void HitEnemy(IDamageable enemy)
         {
-            enemy.TakeDamage(damage, linkMiddle);
+            enemy.TakeDamage(damage, LinkMiddle);
         }
 
         // Hitting something doesn't stop the stroke
         public void Hit() { }
 
-        public void Update(GameTime gameTime)
+        public virtual void Update(GameTime gameTime)
         {
             timer += (float)gameTime.ElapsedGameTime.TotalSeconds;
         }

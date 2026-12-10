@@ -193,7 +193,7 @@ Every sound is a recording from the NES game (see Credits): the sword, arrows an
 | Link and a bomb's explosion | Link is hurt, even by his own bomb |
 | Link's sword and an enemy | The enemy is hurt (Blade Traps can't be hurt) |
 | An arrow and an enemy | The first enemy it reaches is hurt, and the arrow disappears |
-| Link's spin attack and enemies | Every enemy within about a tile all round Link is hurt and knocked back |
+| Link's spin attack and enemies | Every enemy within about a tile all round Link is hurt and knocked back. The spin moves with him, so it still hits round him if he is knocked back mid-spin |
 | The sword wave and an enemy | The first enemy it reaches is hurt as by the sword, and the wave disappears; walls and blocks stop it too |
 | Link's boomerang and an enemy | The first enemy it reaches is stunned, and the boomerang flies back to Link. The magic boomerang hurts Goriyas and Stalfos instead |
 | A bomb's explosion and enemies | Every enemy in the blast (two tiles square) is hurt |

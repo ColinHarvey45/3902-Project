@@ -119,10 +119,10 @@ namespace Tests.Specs.Player
             Assert.Equal(StartingHearts, game.Link.Health);
         }
 
-        // Later the spin will move with him
+        // The spin moves with him: knocked back mid-spin, he is still in the middle of it
         [Fact]
         [Trait("WillChange", "SpinFollowsLink")]
-        public void TheSpinsHitboxStaysWhereItStartedWhenLinkIsKnockedBack()
+        public void TheSpinsHitboxFollowsLinkWhenHeIsKnockedBack()
         {
             using TestGame game = PlayerKit.InClosedRoom();
             game.PutLinkAt(LinkColumn, LinkRow).Face(Direction.Right);
@@ -132,7 +132,29 @@ namespace Tests.Specs.Player
             game.Press(Keys.E);
 
             Assert.NotEqual(before, game.Link.Position);
-            Assert.Equal(spinStarted, game.BoxOf("SpinSwing"));
+            Assert.NotEqual(spinStarted, game.BoxOf("SpinSwing"));
+            Assert.Equal(SpinBoxRound(game.Link.Position), game.BoxOf("SpinSwing"));
+        }
+
+        // Knocked back mid-spin, the spin stays centred on him every frame until it ends
+        [Fact]
+        public void TheSpinsHitboxStaysCentredOnLinkForTheRestOfTheSpin()
+        {
+            using TestGame game = PlayerKit.InClosedRoom();
+            Spin(game.PutLinkAt(LinkColumn, LinkRow).Face(Direction.Left)).Press(Keys.E);
+
+            while (game.CountFlying("SpinSwing") > 0)
+            {
+                Assert.Equal(SpinBoxRound(game.Link.Position), game.BoxOf("SpinSwing"));
+                game.Step();
+            }
+        }
+
+        // 40 x 40 sheet pixels centred on Link's middle, where his top-left corner is linkPosition
+        private static Rectangle SpinBoxRound(Vector2 linkPosition)
+        {
+            Point middle = (linkPosition + new Vector2(RoomLayout.TileSize / 2)).ToPoint();
+            return new Rectangle(middle - new Point(SpinSize / 2), new Point(SpinSize));
         }
 
         // Charges the sword and lets go: the frame he starts to spin
