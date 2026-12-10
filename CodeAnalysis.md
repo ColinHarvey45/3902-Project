@@ -10,7 +10,7 @@ We use the **.NET code-quality analyzers (Roslyn)** to check our code. This docu
   <AnalysisLevel>latest-recommended</AnalysisLevel>
   ```
 - **How to see the warnings:** do a full rebuild (`dotnet build "3902 Project.slnx" --no-incremental`, or Build → Rebuild Solution in Visual Studio). Warnings appear in the build output, or in the Error List in Visual Studio. A normal build is not enough: see *Lesson learned* under Sprint 3.
-- **Dates run:** 2026-10-06, on the code at the end of Sprint 2; 2026-10-26, on every Sprint 3 commit; 2026-11-16, on every Sprint 4 commit.
+- **Dates run:** 2026-10-06, on the code at the end of Sprint 2; 2026-10-26, on every Sprint 3 commit; 2026-11-16, on every Sprint 4 commit; 2026-12-09, on every Sprint 5 commit.
 
 ## Sprint 2
 
@@ -144,6 +144,47 @@ Nothing new. Both Sprint 2 suppressions are still needed, but the CA1859 one is 
 ### Lesson learned
 
 The warning came in with the HUD's pull request and stayed in the build for six days, because nobody did a full rebuild when the pull request was merged. A full rebuild should be part of reviewing a pull request, not only of committing.
+
+## Sprint 5
+
+### Summary
+
+**No warnings came in during Sprint 5, and nothing new was suppressed.** We checked with a full rebuild of every commit teammates pushed in Sprint 5 (the spin attack, the magic boomerang and room 19, the cheat code), and of every commit of the NES fixes and the code-quality refactor. The build has 0 warnings.
+
+| Rule | Where | Added | Fixed |
+|---|---|---|---|
+| (none) | | | |
+
+### The test project
+
+Sprint 5 added a second project, `3902 Project.Tests`, with the game's automated tests. It uses the same rule set (`<AnalysisLevel>latest-recommended</AnalysisLevel>` in its `.csproj`), and the xUnit analyzers that come with xUnit, and it also builds with 0 warnings.
+
+The tests can see the game's `internal` classes, because the game's `.csproj` has `<InternalsVisibleTo Include="3902 Project.Tests" />`. By default that switches off **CA1852** (classes nothing inherits from should be `sealed`), because the analyzer can no longer be sure nothing outside the game inherits from them. We turned it back on with one line in the new `.editorconfig` at the top of the repository:
+
+```
+dotnet_code_quality.CA1852.ignore_internalsvisibleto = true
+```
+
+We checked it works by unsealing a class for a moment: with the line, CA1852 warns about it; without it, the build says 0 warnings.
+
+### Suppressed
+
+Nothing new. Both Sprint 2 suppressions are still needed and still point at real code: CA1707 on the `CSE_3902_Project` namespace, and CA1859 on `Game1.globalKeys`.
+
+### Code metrics
+
+As well as the analyzers, we measured the code against the limits from the instructor's code-quality slides, and refactored until it met all of them, with the tests showing that nothing the player sees changed:
+
+| Limit (from the slides) | Before the refactor | After |
+|---|---|---|
+| Classes over 150 lines of code | 5 (`Room` 363, `RoomLoader` 270, `MovementCollisions` 190, `Wallmaster` 186, `Link` 168) | 0 (largest: `Room`, 149) |
+| Methods over 25 lines | 4 (`RoomLoader.AddLine` 50, `MovementCollisions.WayOut` 30, `Wallmaster.ComeOut` 29, `RoomLoader.Load` 28) | 0 |
+| 6 or more parameters | 1 (the `HoppingEnemy` constructor, 8) | 0 |
+| 3 or more levels of nesting in a method | 8 (`WayOut` had 5) | 0 |
+
+### Lesson learned
+
+Writing the tests against the old code first, and only then refactoring, is what made a refactor this size safe: each refactored part was checked by over a thousand tests in seconds, before it reached `master`. The test helpers should read the game through as few of its classes as possible: the one place tests broke during the refactor was a helper that assumed every enemy was a `WanderingEnemy`.
 
 ## Going forward
 The build should stay at 0 warnings. Check with a full rebuild before committing. When new code adds a warning, fix it, or suppress it in `GlobalSuppressions.cs` with a reason and add it to this document.
