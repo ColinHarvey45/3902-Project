@@ -6,7 +6,7 @@ using Rooms;
 
 namespace Environment
 {
-    // A piece of the room that stays where it was placed; its sprite may still animate (e.g. fire).
+    // A piece of the room; only a pushable block ever moves, though a sprite may animate (e.g. fire).
     // size is how wide and tall it is in pixels: one tile, or two for the door pieces that fill a gap in a wall
     internal abstract class Block(Vector2 position, ISprite sprite, int size = RoomLayout.TileSize) : IBlock
     {

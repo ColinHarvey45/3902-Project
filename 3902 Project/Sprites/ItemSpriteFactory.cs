@@ -33,7 +33,7 @@ namespace Sprites
         // ProjectileSpriteFactory). It is centred in the 8 x 16 slot an item sits in
         private static readonly Rectangle MagicBoomerangFrame = new(92, 179, 5, 8);
 
-        // The slots for Link's items on the HUD and the pause screen are 8 x 16
+        // The slots for Link's items on the HUD and the inventory screen are 8 x 16
         private const int SlotWidth = 8;
         private const int SlotHeight = 16;
 
@@ -68,7 +68,7 @@ namespace Sprites
         public ISprite CreateBombSprite() => Still(BombFrame);
         public ISprite CreateBowSprite() => Still(BowFrame);
         public ISprite CreateSwordSprite() => Still(SwordFrame);
-        // Lying in the room, and in a slot on the HUD or the pause screen, it holds still
+        // Lying in the room, and in a slot on the HUD or the inventory screen, it holds still
         public ISprite CreateMagicBoomerangSprite()
         {
             return new Sprite(linkTexture, new SpriteFrame(MagicBoomerangFrame, SpriteEffects.None, CentredInSlot(MagicBoomerangFrame)));
@@ -77,7 +77,7 @@ namespace Sprites
         public ISprite CreateKeySprite() => Still(KeyFrame);
         public ISprite CreateCompassSprite() => Still(CompassFrame);
 
-        // The picture of an item Link can use, for a slot on the HUD or the pause screen: one that is
+        // The picture of an item Link can use, for a slot on the HUD or the inventory screen: one that is
         // smaller than the slot (the boomerang) is centred in it
         public ISprite CreateInventorySprite(SecondaryItem item)
         {

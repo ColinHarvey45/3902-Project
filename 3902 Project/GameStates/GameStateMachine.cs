@@ -81,7 +81,7 @@ namespace GameStates
 
             // As in the NES, a warning beep while Link is down to his last heart, but not on the other screens
             bool lowOnHearts = Link.Health is > 0 and <= LowHealthHearts;
-            AudioManager.Instance.SetLowHealthAlarm(lowOnHearts && (Current == playing || Current.SoundsLowHealthAlarm), gameTime);
+            AudioManager.Instance.SetLowHealthAlarm(lowOnHearts && Current.SoundsLowHealthAlarm, gameTime);
         }
 
         public void Draw(SpriteBatch spriteBatch)

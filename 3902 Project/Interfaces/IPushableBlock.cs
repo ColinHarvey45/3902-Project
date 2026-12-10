@@ -3,7 +3,7 @@ using Player;
 
 namespace Interfaces
 {
-    // A block Link can push one tile, once, by walking against it for a moment (see CollisionManager)
+    // A block Link can push one tile, once, by walking against it for a moment (see MovementCollisions)
     internal interface IPushableBlock : IBlock
     {
 

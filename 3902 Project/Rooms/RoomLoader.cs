@@ -129,7 +129,7 @@ namespace Rooms
             ExpectValues(fields, 2);
             Direction side = ParseWall(fields[1]);
 
-            // Anything but a wall is a doorway, which the pause screen's map shows (a cracked wall once it is
+            // Anything but a wall is a doorway, which the inventory screen's map shows (a cracked wall once it is
             // blown open)
             loading.Room.AddDoor(side, Find(RoomObjectKinds.Doors, fields[2], "door")(side),
                 isDoorway: fields[2] is not (nameof(Wall) or nameof(BombableWall)));

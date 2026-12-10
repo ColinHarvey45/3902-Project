@@ -47,7 +47,7 @@ namespace Rooms
 
         public void ViewFromTheSide() => IsSideView = true;
 
-        // True once Link has been in the room, which is when it appears on the pause screen's map
+        // True once Link has been in the room, which is when it appears on the inventory screen's map
         public bool Visited { get; private set; }
 
         private bool IsAppearing => appearance.IsAppearing;

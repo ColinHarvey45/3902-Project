@@ -26,6 +26,7 @@ namespace UI
         // the box of items
         private static readonly Point EquippedItemAt = new(68, 48);
 
+        // One place for each item InventorySelection can offer
         private static readonly Dictionary<SecondaryItem, Point> ChoiceAt = new()
         {
             [SecondaryItem.Boomerang] = new Point(132, 48),

@@ -16,7 +16,7 @@ namespace Player
         public int Keys { get; private set; }
         public int Bombs { get; private set; } = StartingBombs;
 
-        // The dungeon's map and compass, which the pause screen shows once Link has found them
+        // The dungeon's map and compass, which the inventory screen shows once Link has found them
         public bool HasMap { get; private set; }
         public bool HasCompass { get; private set; }
 

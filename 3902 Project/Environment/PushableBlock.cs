@@ -11,7 +11,7 @@ namespace Environment
     // Looks like any other square block, but slides one tile when Link pushes against it for half a second, once
     // only, as in the NES; the secret sound plays when it stops. onlyWay, if given, is the one way it can be
     // pushed, like the block in room 15, which only goes up. In room 15 it opens the way to the stairs, and in
-    // room 8 it opens the shutter door (see Room). As in the NES, it can't be pushed until the room's enemies
+    // room 8 it opens the shutter door (see RoomDoors). As in the NES, it can't be pushed until the room's enemies
     // are dead (see MovementCollisions)
     internal sealed class PushableBlock(Vector2 position, Direction? onlyWay = null)
         : Block(position, BlockSpriteFactory.Instance.CreateSquareBlockSprite()), IPushableBlock

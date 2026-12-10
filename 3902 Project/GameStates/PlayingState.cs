@@ -42,6 +42,9 @@ namespace GameStates
                 refillHearts);
         }
 
+        // As in the NES, the low-hearts warning beeps while Link is playing
+        public bool SoundsLowHealthAlarm => true;
+
         public void Enter()
         {
             foreach (IController controller in controllers)

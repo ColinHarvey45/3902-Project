@@ -16,7 +16,7 @@ namespace Player
     {
         private const float MoveSpeed = GameSettings.LinkWalkSpeed;
         private const float KnockbackDistance = 4f; // pixels he is pushed back when hurt
-        public const float TileSize = 16 * Sprite.Scale; // pixels
+        private const float TileSize = 16 * Sprite.Scale; // pixels
         private const int StartingHealth = 3;
 
         private readonly ProjectileManager projectiles;

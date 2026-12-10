@@ -1,6 +1,6 @@
 namespace Projectiles
 {
-    // Who fired a projectile, which decides who it can hurt once collisions are added
+    // Who fired a projectile, which decides who it can hurt
     internal enum ProjectileOwner
     {
         Link,

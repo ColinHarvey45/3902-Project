@@ -2,6 +2,7 @@ using Audio;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Projectiles;
+using Rooms;
 using System;
 
 namespace Player
@@ -68,7 +69,7 @@ namespace Player
         {
             if (!link.Inventory.TryUseBomb()) return;
 
-            projectiles.Add(ProjectileFactory.CreateBomb(link.Position + link.Facing.ToVector() * Link.TileSize + BombTileOffset));
+            projectiles.Add(ProjectileFactory.CreateBomb(link.Position + link.Facing.ToVector() * RoomLayout.TileSize + BombTileOffset));
             AudioManager.Instance.Play(Sound.BombDrop);
         }
     }
