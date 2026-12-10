@@ -1,54 +1,39 @@
-using Interfaces;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Sprites;
 
 namespace Player.States
 {
-    internal sealed class LinkWalkingState : ILinkState
+    internal sealed class LinkWalkingState(Link link)
+        : LinkState(link, LinkSpriteFactory.Instance.CreateWalkingSprite(link.Facing))
     {
-        private readonly Link link;
-        private readonly ISprite sprite;
-
-        public LinkWalkingState(Link link)
+        public override void Move(Direction direction)
         {
-            this.link = link;
-            sprite = LinkSpriteFactory.Instance.CreateWalkingSprite(link.Facing);
-        }
-
-        public void Move(Direction direction)
-        {
-            if (direction == link.Facing) return;
+            if (direction == Link.Facing) return;
 
             // Turning restarts the walk animation facing the new way
-            link.Facing = direction;
-            link.State = new LinkWalkingState(link);
+            Link.Facing = direction;
+            Link.State = new LinkWalkingState(Link);
         }
 
-        public void Stop()
+        public override void Stop()
         {
-            link.State = new LinkStandingState(link);
+            Link.State = new LinkStandingState(Link);
         }
 
-        public void SwordAttack()
+        public override void SwordAttack()
         {
-            link.State = new LinkAttackingState(link);
+            Link.State = new LinkAttackingState(Link);
         }
 
-        public void UseItem(SecondaryItem item)
+        public override void UseItem(SecondaryItem item)
         {
-            link.SpawnProjectile(item);
+            Link.SpawnProjectile(item);
         }
 
-        public void Update(GameTime gameTime)
+        public override void Update(GameTime gameTime)
         {
-            link.StepForward();
-            sprite.Update(gameTime);
-        }
-
-        public void Draw(SpriteBatch spriteBatch, Color tint)
-        {
-            sprite.Draw(spriteBatch, link.Position, tint);
+            Link.StepForward();
+            Sprite.Update(gameTime);
         }
     }
 }

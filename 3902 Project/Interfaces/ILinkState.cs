@@ -14,6 +14,9 @@ namespace Interfaces
         public void SwordAttack();
         public void UseItem(SecondaryItem item);
 
+        // Whatever was holding him (a Wallmaster) lets go of him
+        public void LetGo();
+
         public void Update(GameTime gameTime);
         public void Draw(SpriteBatch spriteBatch, Color tint);
 

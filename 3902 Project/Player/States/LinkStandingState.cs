@@ -1,44 +1,24 @@
-using Interfaces;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Sprites;
 
 namespace Player.States
 {
-    internal sealed class LinkStandingState : ILinkState
+    internal sealed class LinkStandingState(Link link)
+        : LinkState(link, LinkSpriteFactory.Instance.CreateStandingSprite(link.Facing))
     {
-        private readonly Link link;
-        private readonly ISprite sprite;
-
-        public LinkStandingState(Link link)
+        public override void Move(Direction direction)
         {
-            this.link = link;
-            sprite = LinkSpriteFactory.Instance.CreateStandingSprite(link.Facing);
+            Link.Facing = direction;
+            Link.State = new LinkWalkingState(Link);
         }
 
-        public void Move(Direction direction)
+        public override void SwordAttack()
         {
-            link.Facing = direction;
-            link.State = new LinkWalkingState(link);
+            Link.State = new LinkAttackingState(Link);
         }
 
-        public void Stop() { }
-
-        public void SwordAttack()
+        public override void UseItem(SecondaryItem item)
         {
-            link.State = new LinkAttackingState(link);
-        }
-
-        public void UseItem(SecondaryItem item)
-        {
-            link.SpawnProjectile(item);
-        }
-
-        public void Update(GameTime gameTime) { }
-
-        public void Draw(SpriteBatch spriteBatch, Color tint)
-        {
-            sprite.Draw(spriteBatch, link.Position, tint);
+            Link.SpawnProjectile(item);
         }
     }
 }

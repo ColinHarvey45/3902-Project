@@ -53,6 +53,12 @@ namespace Sprites
             return new Sprite(texture, SwordFrames(facing), SwordFrameTime, loops: false);
         }
 
+        // The sword held out still, as at the end of a swing
+        public ISprite CreateHeldSwordSprite(Direction facing)
+        {
+            return new Sprite(texture, SwordFrames(facing)[^1]);
+        }
+
         private static SpriteFrame[] WalkFrames(Direction facing) => facing switch
         {
             Direction.Up => SpriteFrame.FromSources(WalkUpFrames),

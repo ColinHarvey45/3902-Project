@@ -1,4 +1,3 @@
-using Audio;
 using Interfaces;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -17,20 +16,13 @@ namespace Player
     {
         private const float MoveSpeed = GameSettings.LinkWalkSpeed;
         private const float KnockbackDistance = 4f; // pixels he is pushed back when hurt
-        private const float TileSize = 16 * Sprite.Scale;
+        public const float TileSize = 16 * Sprite.Scale; // pixels
         private const int StartingHealth = 3;
-        private static readonly Vector2 BombTileOffset = new(16, 4); // centres the 8x14 bomb inside its tile
 
         private readonly ProjectileManager projectiles;
+        private readonly LinkItemUser items;
         private Direction? requestedDirection;
         private bool swordHeldRequested;
-
-        // Seconds until he can fire another arrow
-        private const float ArrowCooldown = 0.5f;
-        private float arrowCooldownLeft;
-
-        // His boomerang, while it is out; he can't throw another until it is back
-        private IProjectile boomerang;
 
         public Vector2 Position { get; private set; }
 
@@ -65,10 +57,10 @@ namespace Player
         {
             Position = startPosition;
             this.projectiles = projectiles;
+            items = new LinkItemUser(this, projectiles);
 
             State = new LinkStandingState(this);
             HealthState = new LinkHealthyState(this);
-            // Initialize collider sized to Link's sprite (one tile)
             this.Collider = new BoxCollider(
                 new Rectangle((int)startPosition.X, (int)startPosition.Y, ColliderWidth, ColliderHeight),
                 ColliderOffset);
@@ -109,8 +101,7 @@ namespace Player
 
         public void OnReleased()
         {
-            if (State is LinkHeldState)
-                State = new LinkStandingState(this);
+            State.LetGo();
         }
 
         // Called by the healthy state when Link is hurt; he can't go below no hearts
@@ -138,7 +129,7 @@ namespace Player
 
         public void Update(GameTime gameTime)
         {
-            arrowCooldownLeft = Math.Max(0f, arrowCooldownLeft - (float)gameTime.ElapsedGameTime.TotalSeconds);
+            items.Update(gameTime);
 
             if (requestedDirection is Direction direction)
                 State.Move(direction);
@@ -205,35 +196,7 @@ namespace Player
         // Called by the states that let Link use an item right now
         public void SpawnProjectile(SecondaryItem item)
         {
-            switch (item)
-            {
-                case SecondaryItem.Arrow:
-                    // Another arrow can't be fired until the cooldown from the last one is over
-                    if (arrowCooldownLeft > 0) return;
-
-                    arrowCooldownLeft = ArrowCooldown;
-                    projectiles.Add(ProjectileFactory.CreateArrow(Center, Facing));
-                    AudioManager.Instance.Play(Sound.ArrowBoomerang);
-                    break;
-
-                case SecondaryItem.Boomerang:
-                    // Only one boomerang can be out at a time; Link can throw again once it is caught
-                    // (or cleared away when he leaves the room)
-                    if (projectiles.Contains(boomerang)) return;
-
-                    boomerang = ProjectileFactory.CreateLinkBoomerang(Center, Facing, this, Inventory.HasMagicBoomerang);
-                    projectiles.Add(boomerang);
-                    AudioManager.Instance.Play(Sound.ArrowBoomerang);
-                    break;
-
-                case SecondaryItem.Bomb:
-                    // Placed on the tile in front of Link; each one uses up a bomb, and with none left nothing is placed
-                    if (!Inventory.TryUseBomb()) return;
-
-                    projectiles.Add(ProjectileFactory.CreateBomb(Position + Facing.ToVector() * TileSize + BombTileOffset));
-                    AudioManager.Instance.Play(Sound.BombDrop);
-                    break;
-            }
+            items.Use(item);
         }
     }
 }
