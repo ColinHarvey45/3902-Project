@@ -31,13 +31,18 @@ namespace Collisions
                 if (!projectile.IsBlast || projectile.Collider == null)
                     continue;
 
-                foreach (IBlock block in room.Blocks)
+                BlowOpenWallsTouching(projectile.Collider, room);
+            }
+        }
+
+        private static void BlowOpenWallsTouching(ICollider blast, Room room)
+        {
+            foreach (IBlock block in room.Blocks)
+            {
+                if (block is IBombableWall { IsOpen: false } wall && blast.Intersects(wall.Collider))
                 {
-                    if (block is IBombableWall { IsOpen: false } wall && projectile.Collider.Intersects(wall.Collider))
-                    {
-                        wall.BlowOpen();
-                        AudioManager.Instance.Play(Sound.Secret);
-                    }
+                    wall.BlowOpen();
+                    AudioManager.Instance.Play(Sound.Secret);
                 }
             }
         }

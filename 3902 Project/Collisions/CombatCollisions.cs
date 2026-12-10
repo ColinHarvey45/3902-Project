@@ -20,15 +20,20 @@ namespace Collisions
                 if (projectile.Owner != ProjectileOwner.Link || projectile.IsFinished || projectile.Collider == null)
                     continue;
 
-                foreach (IDamageable enemy in HurtableEnemiesTouching(projectile.Collider, room))
-                {
-                    projectile.HitEnemy(enemy);
+                HitEnemiesTouching(projectile, room);
+            }
+        }
 
-                    if (!projectile.IsBlast)
-                    {
-                        projectile.Hit();
-                        break;
-                    }
+        private static void HitEnemiesTouching(IProjectile weapon, Room room)
+        {
+            foreach (IDamageable enemy in HurtableEnemiesTouching(weapon.Collider, room))
+            {
+                weapon.HitEnemy(enemy);
+
+                if (!weapon.IsBlast)
+                {
+                    weapon.Hit();
+                    return;
                 }
             }
         }
